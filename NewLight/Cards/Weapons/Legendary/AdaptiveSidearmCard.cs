@@ -17,7 +17,14 @@ internal class AdaptiveSidearmCard : LegendaryWeaponCard, IRegisterable
 		{ WeaponElement.Stasis, "Faustus Decline" },
 		{ WeaponElement.Strand, "Mykel's Reverence" },
 	};
-	
+
+	protected override List<string> AllowedPerkUniqueNames { get; } = [
+		.. GlobalAllowedPerkUniqueNames,
+		ModEntry.Instance.Helper.Content.Cards.RetainCardTrait.UniqueName,
+		ModEntry.Instance.Helper.Content.Cards.RecycleCardTrait.UniqueName,
+		ModEntry.Instance.Helper.Content.Cards.BuoyantCardTrait.UniqueName,
+	];
+
 	public static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
 		helper.Content.Cards.RegisterCard(MethodBase.GetCurrentMethod()!.DeclaringType!.Name, new()
@@ -35,7 +42,7 @@ internal class AdaptiveSidearmCard : LegendaryWeaponCard, IRegisterable
 	}
 
 	public override CardData GetData(State state)
-		=> new() { cost = 0 };
+		=> base.GetData(state) with { cost = 0 };
 
 	public override List<CardAction> GetActions(State s, Combat c)
 		=> [
