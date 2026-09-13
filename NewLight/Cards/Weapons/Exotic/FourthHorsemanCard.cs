@@ -2,14 +2,13 @@
 using System.Reflection;
 using Nanoray.PluginManager;
 using Nickel;
-using Shockah.Kokoro;
 using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
 internal class FourthHorsemanCard : ExoticWeaponCard, IHasCustomCardTraits, IRegisterable
 {
-	protected override WeaponElement WeaponElement => WeaponElement.Kinetic;
+	protected override WeaponElement WeaponElement => WeaponElement.Arc;
 
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
