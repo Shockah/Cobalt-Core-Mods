@@ -6,8 +6,6 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-// TODO: these should technically attack from the cannon, and then spread to two more tiles. similar to Blast
-
 internal class WaveGrenadeLauncherCard : LegendaryWeaponCard, IRegisterable
 {
 	protected override Dictionary<WeaponElement, string> ElementWeaponNames { get; } = new()
@@ -52,6 +50,6 @@ internal class WaveGrenadeLauncherCard : LegendaryWeaponCard, IRegisterable
 
 	public override List<CardAction> GetActions(State s, Combat c)
 		=> [
-			new WaveAction { damage = GetDmg(s, 3), Direction = flipped ? -2 : 2 },
+			new BlastAction { damage = GetDmg(s, 3), Range = 2, Direction = flipped ? -2 : 2 },
 		];
 }
