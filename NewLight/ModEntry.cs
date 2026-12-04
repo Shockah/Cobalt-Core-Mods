@@ -44,6 +44,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(HealingRiftCard),
 		typeof(MarksmansDodgeCard),
 		typeof(PenumbralBlastCard),
+		typeof(ShieldThrowCard),
 		typeof(ThreadedSpikeCard),
 		typeof(ThundercrashCard),
 		typeof(TripleJumpCard),
@@ -121,6 +122,7 @@ internal sealed class ModEntry : SimpleMod
 	private static readonly IEnumerable<Type> FeatureTypes = [
 		typeof(Abilities),
 		typeof(Ammo),
+		typeof(AttackOnHitEffects),
 		typeof(BaseStory),
 		typeof(BlastAction),
 		typeof(Crits),
@@ -129,6 +131,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(Jolted),
 		typeof(NegativeHermesBoots),
 		typeof(PrecisionCardTrait),
+		typeof(RicochetAction),
 		typeof(ScatterAction),
 		typeof(Scorch),
 		typeof(Severed),
