@@ -43,6 +43,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(GoldenGunCard),
 		typeof(HealingRiftCard),
 		typeof(MarksmansDodgeCard),
+		typeof(PenumbralBlastCard),
 		typeof(ThreadedSpikeCard),
 		typeof(ThundercrashCard),
 		typeof(TripleJumpCard),
