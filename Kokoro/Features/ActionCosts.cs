@@ -669,7 +669,21 @@ internal sealed class ActionCostsManager : HookManager<IKokoroApi.IV2.IActionCos
 		
 			var environment = CurrentDrawingEnvironment ?? ModEntry.Instance.Api.V2.ActionCosts.MakeMockPaymentEnvironment();
 			if (dontDraw)
+			{
 				environment = ModEntry.Instance.Api.V2.ActionCosts.MakeMockPaymentEnvironment(environment);
+			}
+			else if (resourceCostAction.disabled)
+			{
+				switch (resourceCostAction.DisabledVisualPaymentBehavior)
+				{
+					case IKokoroApi.IV2.IActionCostsApi.DisabledCostActionVisualPaymentBehavior.Unpaid:
+						environment = ModEntry.Instance.Api.V2.ActionCosts.MakeMockPaymentEnvironment();
+						break;
+					case IKokoroApi.IV2.IActionCostsApi.DisabledCostActionVisualPaymentBehavior.Preview:
+						environment = ModEntry.Instance.Api.V2.ActionCosts.MakeMockPaymentEnvironment(environment);
+						break;
+				}
+			}
 
 			var oldActionDisabled = wrappedAction.disabled;
 			wrappedAction.disabled = action.disabled;
@@ -1004,7 +1018,8 @@ internal sealed class AResourceCost : CardAction, IKokoroApi.IV2.IActionCostsApi
 	public required IKokoroApi.IV2.IActionCostsApi.ICost Cost { get; set; }
 	public required CardAction Action { get; set; }
 	public IDictionary<IKokoroApi.IV2.IActionCostsApi.IResource, int> ResourceAmountDisplayOverrides { get; set; } = new Dictionary<IKokoroApi.IV2.IActionCostsApi.IResource, int>();
-	
+	public IKokoroApi.IV2.IActionCostsApi.DisabledCostActionVisualPaymentBehavior DisabledVisualPaymentBehavior { get; set; }
+
 	[JsonIgnore]
 	public CardAction AsCardAction
 		=> this;
@@ -1064,6 +1079,12 @@ internal sealed class AResourceCost : CardAction, IKokoroApi.IV2.IActionCostsApi
 	public IKokoroApi.IV2.IActionCostsApi.ICostAction SetResourceAmountDisplayOverrides(IDictionary<IKokoroApi.IV2.IActionCostsApi.IResource, int> value)
 	{
 		ResourceAmountDisplayOverrides = value;
+		return this;
+	}
+
+	public IKokoroApi.IV2.IActionCostsApi.ICostAction SetDisabledVisualPaymentBehavior(IKokoroApi.IV2.IActionCostsApi.DisabledCostActionVisualPaymentBehavior value)
+	{
+		DisabledVisualPaymentBehavior = value;
 		return this;
 	}
 }

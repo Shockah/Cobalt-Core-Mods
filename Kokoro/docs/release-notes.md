@@ -2,6 +2,10 @@
 
 # Release notes
 
+## Upcoming release
+
+* Added `ICostAction.DisabledVisualPaymentBehavior`.
+
 ## 2.16.4
 Released 21 February 2026.
 
