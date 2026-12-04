@@ -35,19 +35,26 @@ internal sealed class ModEntry : SimpleMod
 	];
 	
 	private static readonly IEnumerable<Type> AbilityTypes = [
+		// movement
 		typeof(BurstGlideCard),
 		typeof(CatapultLiftCard),
-		typeof(CombinationBlowCard),
+		typeof(TripleJumpCard),
+		
+		// utility
 		typeof(EmpoweringRiftCard),
 		typeof(GamblersDodgeCard),
-		typeof(GoldenGunCard),
 		typeof(HealingRiftCard),
 		typeof(MarksmansDodgeCard),
+		
+		// melee
+		typeof(CombinationBlowCard),
 		typeof(PenumbralBlastCard),
 		typeof(ShieldThrowCard),
 		typeof(ThreadedSpikeCard),
+		
+		// super
+		typeof(GoldenGunCard),
 		typeof(ThundercrashCard),
-		typeof(TripleJumpCard),
 	];
 	
 	private static readonly IEnumerable<Type> LegendaryWeaponTypes = [
