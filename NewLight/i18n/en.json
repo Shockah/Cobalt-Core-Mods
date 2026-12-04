@@ -374,6 +374,23 @@
 			"PenumbralBlast": {
 				"Name": "Penumbral Blast"
 			},
+			"ShieldThrow": {
+				"Name": "Shield Throw",
+				"Description": {
+					"None": {
+						"Left": "Attack {{Damage}}. <c=keyword>Ricochets left</c>.",
+						"Right": "Attack {{Damage}}. <c=keyword>Ricochets right</c>."
+					},
+					"A": {
+						"Left": "Attack {{Damage}}. <c=keyword>Ricochets left</c>.",
+						"Right": "Attack {{Damage}}. <c=keyword>Ricochets right</c>."
+					},
+					"B": {
+						"Left": "Attack {{Damage}}. <c=keyword>Ricochets left</c>. Gain 1 <c=status>temp shield</c> for each hit.",
+						"Right": "Attack {{Damage}}. <c=keyword>Ricochets right</c>. Gain 1 <c=status>temp shield</c> for each hit."
+					}
+				}
+			},
 			"ThreadedSpike": {
 				"Name": "Threaded Spike",
 				"Description": {
