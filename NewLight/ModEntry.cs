@@ -55,6 +55,7 @@ internal sealed class ModEntry : SimpleMod
 		// super
 		typeof(GoldenGunCard),
 		typeof(ThundercrashCard),
+		typeof(WardOfDawnCard),
 	];
 	
 	private static readonly IEnumerable<Type> LegendaryWeaponTypes = [
