@@ -414,9 +414,9 @@
 				"ExtraCard": {
 					"Name": "Reclaim",
 					"Description": {
-						"None": "Decrease <c=card>Threaded Spike</c>'s <c=cardtrait>cooldown</c> by 3.",
-						"A": "Decrease <c=card>Threaded Spike</c>'s <c=cardtrait>cooldown</c> by 5.",
-						"B": "Decrease <c=card>Threaded Spike</c>'s <c=cardtrait>cooldown</c> by 3."
+						"None": "Decrease the <c=cardtrait>cooldown</c> of <c=card>Threaded Spike</c> by 3.",
+						"A": "Decrease the <c=cardtrait>cooldown</c> of <c=card>Threaded Spike</c> by 5.",
+						"B": "Decrease the <c=cardtrait>cooldown</c> of <c=card>Threaded Spike</c> by 3."
 					}
 				}
 			},
