@@ -83,6 +83,15 @@
 			"Ghost": {
 				"Name": "GHOST",
 				"Description": "<c=7f7f7f>A small, sapient machine created by the Traveler. Purpose: locate and resurrect deceased individuals capable of wielding the <c=ffffff>Light</c> as <c=ffffff>Guardians</c>, and support them in combat.</c>"
+			},
+			"OrbsOfPower": {
+				"Name": "ORBS OF POWER",
+				"Description": "Gain 1 <c=artifact>Orb of Power</c> for each combat won this run. At the start of each combat, each <c=artifact>Orb of Power</c> reduces an <c=cardtrait>ability's cooldown</c> by 1, prioritizing least recently played.",
+				"Tooltip": {
+					"Main": "<c=keyword>Least recent:</c>\n{{List}}",
+					"ListSeparator": "\n",
+					"ListItem": "{{Ordinal}}. <c=card>{{FullName}}</c>"
+				}
 			}
 		}
 	},

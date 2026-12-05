@@ -159,6 +159,7 @@ internal sealed class ModEntry : SimpleMod
 	
 	private static readonly IEnumerable<Type> RegisterableTypes = [
 		typeof(GhostArtifact),
+		typeof(OrbsOfPowerArtifact),
 		.. FeatureTypes,
 		.. LegendaryWeaponTypes,
 		.. ExoticWeaponTypes,

@@ -47,7 +47,7 @@ internal sealed class VorpalWeaponWeaponPerk : IRegisterable
 
 	private static bool IsAtBoss(State state)
 	{
-		if (state == DB.fakeState)
+		if (state == DB.fakeState || state.IsOutsideRun() || !state.map.markers.ContainsKey(state.map.currentLocation))
 			return false;
 		
 		var nodeContents = state.map.GetCurrent().contents;

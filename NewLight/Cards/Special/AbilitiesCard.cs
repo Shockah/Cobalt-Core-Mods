@@ -105,7 +105,8 @@ internal class AbilitiesCard : Card, IRegisterable, IHasCustomCardTraits
 			base.Begin(g, s, c);
 			if (selectedCard is null)
 				return;
-			
+
+			Abilities.HandleRecentAbility(s, selectedCard);
 			s.RemoveCardFromWhereverItIs(selectedCard.uuid);
 			c.SendCardToHand(s, selectedCard);
 			Audio.Play(Event.CardHandling);
