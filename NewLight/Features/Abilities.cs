@@ -144,8 +144,16 @@ internal sealed class Abilities : IRegisterable
 		}, 1_000_000);
 		
 		ModEntry.Instance.Harmony.Patch(
+			original: AccessTools.DeclaredMethod(typeof(State), nameof(State.PopulateRun)),
+			prefix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(State_PopulateRun_Prefix))
+		);
+		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(Combat), nameof(Combat.ReturnCardsToDeck)),
 			prefix: new HarmonyMethod(AccessTools.DeclaredMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Combat_ReturnCardsToDeck_Prefix_AlmostFirst)), priority: Priority.First - 1)
+		);
+		ModEntry.Instance.Harmony.Patch(
+			original: AccessTools.DeclaredMethod(typeof(State), nameof(State.OnHasCard)),
+			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(State_OnHasCard_Postfix))
 		);
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(Combat), nameof(Combat.SendCardToDiscard)),
@@ -216,6 +224,21 @@ internal sealed class Abilities : IRegisterable
 		combat.CurrentCooldown[card.uuid] = cooldown - value;
 	}
 
+	public static void HandleRecentAbility(State state, Card card, bool onlyIfNotPresentYet = false)
+	{
+		var abilityPlayOrder = state.AbilityPlayOrder;
+		if (onlyIfNotPresentYet && abilityPlayOrder.Contains(card.uuid))
+			return;
+		if (!ModEntry.Instance.Helper.Content.Cards.IsCardTraitActive(state, card, AbilityTrait))
+			return;
+		
+		abilityPlayOrder.Remove(card.uuid);
+		abilityPlayOrder.Add(card.uuid);
+		
+		if (!state.EnumerateAllArtifacts().Any(a => a is OrbsOfPowerArtifact))
+			state.GetCurrentQueue().Queue(new AAddArtifact { artifact = new OrbsOfPowerArtifact() });
+	}
+
 	private static Spr ObtainAbilityIcon(int amount)
 	{
 		amount = Math.Clamp(amount, 0, 10);
@@ -268,12 +291,18 @@ internal sealed class Abilities : IRegisterable
 		return icon;
 	}
 
+	private static void State_PopulateRun_Prefix(State __instance)
+		=> __instance.AbilityPlayOrder.Clear();
+
 	private static void Combat_ReturnCardsToDeck_Prefix_AlmostFirst(Combat __instance, State state)
 	{
 		foreach (var card in __instance.Abilities)
 			state.SendCardToDeck(card);
 		__instance.Abilities.Clear();
 	}
+
+	private static void State_OnHasCard_Postfix(State __instance, Card card)
+		=> HandleRecentAbility(__instance, card, onlyIfNotPresentYet: true);
 
 	private static void Combat_SendCardToDiscard_Postfix_AlmostLast(Combat __instance, State s, Card card)
 	{
@@ -364,6 +393,12 @@ internal sealed class Abilities : IRegisterable
 
 internal static class AbilitiesExt
 {
+	extension(State state)
+	{
+		public List<int> AbilityPlayOrder
+			=> ModEntry.Instance.Helper.ModData.ObtainModData<List<int>>(state, "AbilityPlayOrder");
+	}
+	
 	extension(Combat combat)
 	{
 		public List<Card> Abilities
