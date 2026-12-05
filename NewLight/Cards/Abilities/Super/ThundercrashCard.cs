@@ -24,7 +24,7 @@ internal class ThundercrashCard : GuardianCard, IRegisterable
 		});
 		
 		Abilities.SetAbilityType(entry.UniqueName, Abilities.SUPER_ABILITY);
-		Abilities.SetBaseCooldown(entry.UniqueName, 15);
+		Abilities.SetBaseCooldown(entry.UniqueName, 12);
 	}
 
 	public override CardData GetData(State state)
