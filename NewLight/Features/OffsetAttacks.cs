@@ -140,7 +140,7 @@ internal sealed class OffsetAttacks : IRegisterable
 
 		var attackOffsetString = DB.IntStringCache(absAttackOffset);
 		if (!dontDraw)
-			BigNumbers.Render(absAttackOffset, position.x, position.y, Colors.redd);
+			BigNumbers.Render(absAttackOffset, position.x, position.y, action.disabled ? Colors.disabledText : Colors.redd);
 		position.x += attackOffsetString.Length * 6;
 
 		position.x += 2;

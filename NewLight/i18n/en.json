@@ -494,6 +494,9 @@
 						"Description": "When played, decreases all <c=cardtrait>ability cooldowns</c> by 1."
 					}
 				},
+				"Trespasser": {
+					"Name": "Trespasser"
+				},
 				"VexMythoclast": {
 					"Name": "Vex Mythoclast",
 					"Status": {

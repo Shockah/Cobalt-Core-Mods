@@ -94,6 +94,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(OutbreakPerfectedCard),
 		typeof(ThunderlordCard),
 		typeof(TravelersChosenCard),
+		typeof(TrespasserCard),
 		typeof(VexMythoclastCard),
 	];
 	
