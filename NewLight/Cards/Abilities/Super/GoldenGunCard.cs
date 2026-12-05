@@ -24,7 +24,7 @@ internal class GoldenGunCard : GuardianCard, IHasCustomCardTraits, IRegisterable
 		});
 		
 		Abilities.SetAbilityType(entry.UniqueName, Abilities.SUPER_ABILITY);
-		Abilities.SetBaseCooldown(entry.UniqueName, 15);
+		Abilities.SetBaseCooldown(entry.UniqueName, 12);
 		PrecisionCardTrait.SetPrecision(entry.UniqueName, Upgrade.None, 1);
 		PrecisionCardTrait.SetPrecision(entry.UniqueName, Upgrade.A, 1);
 		PrecisionCardTrait.SetPrecision(entry.UniqueName, Upgrade.B, 2);
