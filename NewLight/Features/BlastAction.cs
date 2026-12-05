@@ -179,7 +179,7 @@ internal sealed class BlastAction : IRegisterable
 		if (!hitMidrow && (targetShip.GetPartAtWorldX(worldX) is not { } part || part.type == PType.empty))
 			return;
 
-		AttackContext.timer *= 0.5;
+		AttackContext.FixedTimer = AttackContext.timer * 0.5;
 		var effectAction = new EffectAction
 		{
 			Source = AttackContext,

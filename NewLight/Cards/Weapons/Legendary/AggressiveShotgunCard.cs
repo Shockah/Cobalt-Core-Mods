@@ -42,6 +42,6 @@ internal class AggressiveShotgunCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo
 	public override List<CardAction> GetActions(State s, Combat c)
 		=> [
 			new AMove { targetPlayer = true, dir = 1 },
-			new ScatterAction { damage = GetDmg(s, 4) },
+			new AAttack { damage = GetDmg(s, 4), ScatterDirection = 0 },
 		];
 }
