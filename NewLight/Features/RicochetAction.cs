@@ -42,24 +42,11 @@ internal sealed class RicochetAction : IRegisterable
 		);
 	}
 
-	private static void AAttack_Begin_Prefix_VeryHigh(AAttack __instance, Combat c)
-	{
-		AttackContext = __instance;
+	private static void AAttack_Begin_Prefix_VeryHigh(AAttack __instance)
+		=> AttackContext = __instance;
 
-		if (__instance.RicochetDirection == 0)
-			return;
-
-		if (__instance.fromDroneX is { } fromDroneX && !c.stuff.ContainsKey(fromDroneX))
-			c.stuff[fromDroneX] = new FakeObject();
-	}
-
-	private static void AAttack_Begin_Finalizer(AAttack __instance, Combat c)
-	{
-		AttackContext = null;
-		
-		if (__instance.fromDroneX is { } fromDroneX && c.stuff.GetValueOrDefault(fromDroneX) is FakeObject)
-			c.stuff.Remove(fromDroneX);
-	}
+	private static void AAttack_Begin_Finalizer()
+		=> AttackContext = null;
 	
 	private static void TriggerRicochetIfNeeded(State state, Combat combat, int worldX, bool targetPlayer, bool hitMidrow)
 	{
@@ -70,15 +57,16 @@ internal sealed class RicochetAction : IRegisterable
 		var copySourceShip = targetPlayer ? state.ship : combat.otherShip;
 		var copy = Mutil.DeepCopy(AttackContext!);
 		copy.targetPlayer = !copySourceShip.isPlayerShip;
+		copy.AttackOffset = ricochetDirection;
 
 		if (hitMidrow)
 		{
 			copy.fromX = null;
-			copy.fromDroneX = worldX + ricochetDirection;
+			copy.fromDroneX = worldX;
 		}
 		else
 		{
-			copy.fromX = worldX + ricochetDirection - copySourceShip.x;
+			copy.fromX = worldX - copySourceShip.x;
 			copy.fromDroneX = null;
 		}
 		
@@ -128,6 +116,4 @@ internal sealed class RicochetAction : IRegisterable
 			return;
 		TriggerRicochetIfNeeded(s, c, worldGridX, targetPlayer: __instance.isPlayerShip, hitMidrow: false);
 	}
-
-	private sealed class FakeObject : StuffBase;
 }

@@ -6,6 +6,18 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
+public static class CritsExt
+{
+	extension(AAttack attack)
+	{
+		public bool CannotCrit
+		{
+			get => ModEntry.Instance.Helper.ModData.GetModDataOrDefault<bool>(attack, "CannotCrit");
+			set => ModEntry.Instance.Helper.ModData.SetModData(attack, "CannotCrit", value);
+		}
+	}
+}
+
 internal sealed class Crits : HookManager<Crits.IHook>, IRegisterable
 {
 	public interface IHook
@@ -42,6 +54,10 @@ internal sealed class Crits : HookManager<Crits.IHook>, IRegisterable
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(Ship), nameof(Ship.NormalDamage)),
 			prefix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Ship_NormalDamage_Prefix))
+		);
+		ModEntry.Instance.Harmony.Patch(
+			original: AccessTools.DeclaredMethod(typeof(Part), nameof(Part.GetDamageModifier)),
+			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Part_GetDamageModifier_Postfix))
 		);
 	}
 
@@ -80,5 +96,13 @@ internal sealed class Crits : HookManager<Crits.IHook>, IRegisterable
 		};
 		foreach (var hook in Instance)
 			hook.OnCrit(args);
+	}
+
+	private static void Part_GetDamageModifier_Postfix(ref PDamMod __result)
+	{
+		if (AttackContext?.CannotCrit != true)
+			return;
+		if (__result is PDamMod.weak or PDamMod.brittle)
+			__result = PDamMod.none;
 	}
 }

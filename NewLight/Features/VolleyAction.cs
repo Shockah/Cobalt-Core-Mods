@@ -4,87 +4,26 @@ using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using Nanoray.PluginManager;
-using Newtonsoft.Json;
 using Nickel;
 
 namespace Shockah.NewLight;
 
-internal sealed class VolleyAction : AAttack, IRegisterable
+public static class VolleyAttacksExt
+{
+	extension(AAttack attack)
+	{
+		public int VolleyDirection
+		{
+			get => ModEntry.Instance.Helper.ModData.GetModDataOrDefault<int>(attack, "VolleyDirection");
+			set => ModEntry.Instance.Helper.ModData.SetModData(attack, "VolleyDirection", value);
+		}
+	}
+}
+
+internal sealed class VolleyAttacks : IRegisterable
 {
 	private static readonly Dictionary<(int direction, bool isShort), ISpriteEntry> Icons = [];
-
-	public int VolleyDirection;
 	
-	[JsonProperty]
-	private bool VolleyDone;
-
-	private static AAttack? AttackContext;
-
-	public override Icon? GetIcon(State s)
-	{
-		var icon = Icons[(Math.Sign(VolleyDirection), Math.Abs(VolleyDirection) == 1)];
-		if (base.GetIcon(s) is { } result)
-			return result with { path = icon.Sprite };
-		return new(icon.Sprite, damage, Colors.redd);
-	}
-
-	public override List<Tooltip> GetTooltips(State s)
-	{
-		var results = base.GetTooltips(s);
-		
-		var isShort = Math.Abs(VolleyDirection) == 1;
-		var shortOrLongString = isShort ? "Short" : "Long";
-		var directionString = VolleyDirection < 0 ? "Left" : "Right";
-		
-		for (var i = 0; i < results.Count; i++)
-		{
-			if (results[i] is not TTGlossary { key: "action.attack.name" })
-				continue;
-			
-			var icon = Icons[(Math.Sign(VolleyDirection), isShort)];
-			results[i] = new GlossaryTooltip($"action.{ModEntry.Instance.Package.Manifest.UniqueName}::Volley{directionString}{shortOrLongString}")
-			{
-				Icon = icon.Sprite,
-				TitleColor = Colors.action,
-				Title = ModEntry.Instance.Localizations.Localize(["Action", "Volley", "Name", directionString, shortOrLongString]),
-				Description = ModEntry.Instance.Localizations.Localize(["Action", "Volley", "Description", directionString], new { Damage = damage, Range = Math.Abs(VolleyDirection) }),
-			};
-			break;
-		}
-		
-		return results;
-	}
-
-	public override void Begin(G g, State s, Combat c)
-	{
-		if (VolleyDone || VolleyDirection == 0)
-		{
-			var timer = this.timer;
-			base.Begin(g, s, c);
-			this.timer = timer;
-			return;
-		}
-
-		var attackCount = Math.Min(Math.Abs(VolleyDirection) + 1, damage);
-		var splitDamage = damage / attackCount;
-		var leftoverDamage = damage % attackCount;
-		
-		c.QueueImmediate(
-			Enumerable.Range(0, attackCount)
-				.Select(i =>
-				{
-					var attack = Mutil.DeepCopy(this);
-					attack.VolleyDone = true;
-					attack.damage = splitDamage + ((attackCount - i - 1) < leftoverDamage ? 1 : 0);
-					attack.VolleyDirection = i * Math.Sign(VolleyDirection);
-					attack.timer /= attackCount;
-					return attack;
-				})
-		);
-		
-		timer = 0;
-	}
-
 	public static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
 		for (var direction = -1; direction <= 1; direction += 2)
@@ -95,43 +34,91 @@ internal sealed class VolleyAction : AAttack, IRegisterable
 		}
 		
 		ModEntry.Instance.Harmony.Patch(
-			original: AccessTools.DeclaredMethod(typeof(AAttack), nameof(GetFromX)),
-			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AAttack_GetFromX_Postfix))
+			original: AccessTools.DeclaredMethod(typeof(AAttack), nameof(AAttack.GetIcon)),
+			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AAttack_GetIcon_Postfix))
 		);
 		ModEntry.Instance.Harmony.Patch(
-			original: AccessTools.DeclaredMethod(typeof(AAttack), nameof(Begin)),
-			prefix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AAttack_Begin_Prefix)),
-			finalizer: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AAttack_Begin_Finalizer))
+			original: AccessTools.DeclaredMethod(typeof(AAttack), nameof(AAttack.GetTooltips)),
+			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AAttack_GetTooltips_Postfix))
 		);
 		ModEntry.Instance.Harmony.Patch(
-			original: AccessTools.DeclaredMethod(typeof(Part), nameof(Part.GetDamageModifier)),
-			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Part_GetDamageModifier_Postfix))
+			original: AccessTools.DeclaredMethod(typeof(AAttack), nameof(AAttack.Begin)),
+			prefix: new HarmonyMethod(AccessTools.DeclaredMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AAttack_Begin_Prefix_AlmostFirst)), priority: Priority.First - 1)
 		);
 	}
-
-	private static void AAttack_GetFromX_Postfix(AAttack __instance, ref int? __result)
+	
+	private static void AAttack_GetIcon_Postfix(AAttack __instance, ref Icon? __result)
 	{
-		if (__instance is not VolleyAction volley)
+		var volleyDirection = __instance.VolleyDirection;
+		if (volleyDirection == 0)
 			return;
-		if (!volley.VolleyDone)
-			return;
-		if (__result is not { } result)
-			return;
-
-		__result = result + volley.VolleyDirection;
+		
+		var icon = Icons[(Math.Sign(volleyDirection), Math.Abs(volleyDirection) == 1)];
+		if (__result is null)
+			__result = new(icon.Sprite, __instance.damage, Colors.redd);
+		else
+			__result = __result.Value with { path = icon.Sprite };
 	}
 
-	private static void AAttack_Begin_Prefix(AAttack __instance)
-		=> AttackContext = __instance;
-
-	private static void AAttack_Begin_Finalizer()
-		=> AttackContext = null;
-
-	private static void Part_GetDamageModifier_Postfix(ref PDamMod __result)
+	private static void AAttack_GetTooltips_Postfix(AAttack __instance, ref List<Tooltip> __result)
 	{
-		if (AttackContext is not VolleyAction)
+		var volleyDirection = __instance.VolleyDirection;
+		if (volleyDirection == 0)
 			return;
-		if (__result is PDamMod.weak or PDamMod.brittle)
-			__result = PDamMod.none;
+		
+		var isShort = Math.Abs(volleyDirection) == 1;
+		var shortOrLongString = isShort ? "Short" : "Long";
+		var directionString = volleyDirection < 0 ? "Left" : "Right";
+		
+		for (var i = 0; i < __result.Count; i++)
+		{
+			if (__result[i] is not TTGlossary { key: "action.attack.name" })
+				continue;
+			
+			var icon = Icons[(Math.Sign(volleyDirection), isShort)];
+			__result[i] = new GlossaryTooltip($"action.{ModEntry.Instance.Package.Manifest.UniqueName}::Volley{directionString}{shortOrLongString}")
+			{
+				Icon = icon.Sprite,
+				TitleColor = Colors.action,
+				Title = ModEntry.Instance.Localizations.Localize(["Action", "Volley", "Name", directionString, shortOrLongString]),
+				Description = ModEntry.Instance.Localizations.Localize(["Action", "Volley", "Description", directionString], new { Damage = __instance.damage, Range = Math.Abs(volleyDirection) }),
+			};
+			break;
+		}
+	}
+	
+	private static bool AAttack_Begin_Prefix_AlmostFirst(AAttack __instance, State s, Combat c, bool __runOriginal)
+	{
+		if (!__runOriginal)
+			return false;
+
+		var volleyDirection = __instance.VolleyDirection;
+		if (volleyDirection == 0)
+			return true;
+		
+		var ship = __instance.targetPlayer ? c.otherShip : s.ship;
+		if (!__instance.multiCannonVolley && ship.GetPartTypeCount(PType.cannon) > 1)
+			return true;
+		
+		var attackCount = Math.Min(Math.Abs(volleyDirection) + 1, __instance.damage);
+		var splitDamage = __instance.damage / attackCount;
+		var leftoverDamage = __instance.damage % attackCount;
+		
+		c.QueueImmediate(
+			Enumerable.Range(0, attackCount)
+				.Select(i =>
+				{
+					var attack = Mutil.DeepCopy(__instance);
+					attack.damage = splitDamage + ((attackCount - i - 1) < leftoverDamage ? 1 : 0);
+					attack.AttackOffset += i * Math.Sign(volleyDirection);
+					attack.VolleyDirection = 0;
+					attack.FixedTimer = attack.timer / attackCount;
+					attack.CannotCrit = true;
+					return attack;
+				})
+		);
+
+		__instance.timer = 0;
+		return false;
 	}
 }

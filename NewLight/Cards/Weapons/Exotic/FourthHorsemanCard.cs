@@ -46,11 +46,11 @@ internal class FourthHorsemanCard : ExoticWeaponCard, IHasCustomCardTraits, IReg
 		{
 			Upgrade.B => [
 				new AMove { targetPlayer = true, dir = 1 },
-				new ScatterAction { damage = GetDmg(s, 3) },
+				new AAttack { damage = GetDmg(s, 3), ScatterDirection = 0 },
 			],
 			_ => [
 				new AMove { targetPlayer = true, dir = 1 },
-				new ScatterAction { damage = GetDmg(s, 2), ScatterDirection = flipped ? 1 : -1 },
+				new AAttack { damage = GetDmg(s, 2), ScatterDirection = flipped ? 1 : -1 },
 			],
 		};
 }

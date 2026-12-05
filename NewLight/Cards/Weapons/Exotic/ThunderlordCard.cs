@@ -44,15 +44,15 @@ internal class ThunderlordCard : ExoticWeaponCard, IHasCustomCardTraits, IRegist
 		{
 			Upgrade.B => [
 				new AAttack { damage = GetDmg(s, 0), stunEnemy = true, fast = true },
-				new ScatterAction { damage = GetDmg(s, 3) },
+				new AAttack { damage = GetDmg(s, 3), ScatterDirection = 0 },
 			],
 			Upgrade.A => [
 				new AAttack { damage = GetDmg(s, 1), fast = true },
-				new ScatterAction { damage = GetDmg(s, 4) },
+				new AAttack { damage = GetDmg(s, 4), ScatterDirection = 0 },
 			],
 			_ => [
 				new AAttack { damage = GetDmg(s, 1), fast = true },
-				new ScatterAction { damage = GetDmg(s, 3) },
+				new AAttack { damage = GetDmg(s, 3), ScatterDirection = 0 },
 			],
 		};
 }
