@@ -51,6 +51,6 @@ internal class SubmachineGunCard : LegendaryWeaponCard, WeaponCard.IRepeatable, 
 	public override List<CardAction> GetActions(State s, Combat c)
 		=> [
 			new AAttack { damage = GetDmg(s, 0), fast = true },
-			new AAttack { damage = GetDmg(s, 1), fast = true },
+			new AAttack { damage = GetDmg(s, 1), fast = true, AttackOffset = 1, IsAttackOffsetRandom = true },
 		];
 }

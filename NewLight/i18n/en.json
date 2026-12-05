@@ -58,6 +58,10 @@
 				"Left": "<c=action>Attack</c> repeatedly, splitting <c=boldPink>{{Damage}}</c> damage with the space to the left, preferring rightmost.",
 				"Right": "<c=action>Attack</c> repeatedly, splitting <c=boldPink>{{Damage}}</c> damage with the space to the right, preferring leftmost."
 			}
+		},
+		"Recoil": {
+			"Name": "Recoil",
+			"Description": "This <c=action>attack</c> can hit up to <c=keyword>{{Range}}</c> spaces away at random."
 		}
 	},
 	"Status": {
