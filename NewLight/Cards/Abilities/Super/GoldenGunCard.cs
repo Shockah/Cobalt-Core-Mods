@@ -28,14 +28,14 @@ internal class GoldenGunCard : GuardianCard, IHasCustomCardTraits, IRegisterable
 		PrecisionCardTrait.SetPrecision(entry.UniqueName, Upgrade.None, 1);
 		PrecisionCardTrait.SetPrecision(entry.UniqueName, Upgrade.A, 1);
 		PrecisionCardTrait.SetPrecision(entry.UniqueName, Upgrade.B, 2);
-		ModEntry.Instance.KokoroApi.Finite.SetBaseFiniteUses(entry.UniqueName, 3);
+		ModEntry.Instance.KokoroApi.Limited.SetBaseLimitedUses(entry.UniqueName, 3);
 	}
 
 	public override CardData GetData(State state)
-		=> base.GetData(state) with { cost = 1 };
+		=> base.GetData(state) with { cost = 1, infinite = true };
 
 	public IReadOnlySet<ICardTraitEntry> GetInnateTraits(State state)
-		=> new HashSet<ICardTraitEntry> { ModEntry.Instance.KokoroApi.Finite.Trait };
+		=> new HashSet<ICardTraitEntry> { ModEntry.Instance.KokoroApi.Limited.Trait, ModEntry.Instance.KokoroApi.Fleeting.Trait };
 
 	public override List<CardAction> GetActions(State s, Combat c)
 		=> upgrade switch

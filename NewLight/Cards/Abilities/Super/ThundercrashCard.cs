@@ -28,7 +28,7 @@ internal class ThundercrashCard : GuardianCard, IRegisterable
 	}
 
 	public override CardData GetData(State state)
-		=> base.GetData(state) with { cost = 2, flippable = true };
+		=> base.GetData(state) with { cost = 2, exhaust = true, flippable = true };
 
 	public override List<CardAction> GetActions(State s, Combat c)
 		=> upgrade switch

@@ -28,7 +28,7 @@ internal class WardOfDawnCard : GuardianCard, IRegisterable
 	}
 
 	public override CardData GetData(State state)
-		=> base.GetData(state) with { cost = 1 };
+		=> base.GetData(state) with { cost = 1, exhaust = true };
 
 	public override List<CardAction> GetActions(State s, Combat c)
 		=> upgrade switch
