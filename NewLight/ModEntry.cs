@@ -45,6 +45,8 @@ internal sealed class ModEntry : SimpleMod
 		typeof(GamblersDodgeCard),
 		typeof(HealingRiftCard),
 		typeof(MarksmansDodgeCard),
+		typeof(RallyBarricadeCard),
+		typeof(ToweringBarricadeCard),
 		
 		// melee
 		typeof(CombinationBlowCard),

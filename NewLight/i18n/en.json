@@ -387,6 +387,14 @@
 			"PenumbralBlast": {
 				"Name": "Penumbral Blast"
 			},
+			"RallyBarricade": {
+				"Name": "Rally Barricade",
+				"Description": {
+					"None": "Fill spots next to your <c=parttrait>cannons</c> with <c=midrow>asteroids</c>. <c=status>Draw +2 next turn</c>.",
+					"A": "Fill spots next to your <c=parttrait>cannons</c> with <c=midrow>asteroids</c>. <c=status>Draw +2 next turn</c>.",
+					"B": "Fill spots next to your <c=parttrait>cannons</c> with <c=midrow>asteroids</c>. Draw 3."
+				}
+			},
 			"ShieldThrow": {
 				"Name": "Shield Throw",
 				"Description": {
@@ -422,6 +430,14 @@
 			},
 			"Thundercrash": {
 				"Name": "Thunder-crash"
+			},
+			"ToweringBarricade": {
+				"Name": "Towering Barricade",
+				"Description": {
+					"None": "Fill spots in front of your ship with <c=midrow>asteroids</c>.",
+					"A": "Fill spots in front of your ship with <c=midrow>asteroids</c>.",
+					"B": "Fill spots in front of your ship with <c=midrow>bubbled asteroids</c>."
+				}
 			},
 			"TripleJump": {
 				"Name": "Triple Jump"
