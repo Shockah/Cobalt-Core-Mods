@@ -1,17 +1,28 @@
-﻿using HarmonyLib;
-using Newtonsoft.Json;
-using Nickel;
-using Shockah.Shared;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.InteropServices;
+using HarmonyLib;
 using Microsoft.Extensions.Logging;
 using Nanoray.Shrike;
 using Nanoray.Shrike.Harmony;
+using Newtonsoft.Json;
+using Nickel;
+using Nickel.ModSettings;
+using Shockah.Shared;
 
 namespace Shockah.Kokoro;
+
+internal sealed partial class ProfileSettings
+{
+	public LimitedSettings Limited = new();
+	
+	public sealed class LimitedSettings
+	{
+		public CardTraitAmountRenderingStyle CardTraitAmountRenderingStyle = CardTraitAmountRenderingStyle.WideDots;
+	}
+}
 
 partial class ApiImplementation
 {
@@ -220,6 +231,25 @@ internal sealed class LimitedManager : HookManager<IKokoroApi.IV2.ILimitedApi.IH
 		);
 	}
 
+	internal static List<IModSettingsApi.IModSetting> CreateModSettings(IModSettingsApi api)
+		=> [
+			api.MakeEnumStepper(
+				() => ModEntry.Instance.Localizations.Localize(["limited", "settings", nameof(ProfileSettings.Limited.CardTraitAmountRenderingStyle), "name"]),
+				() => ModEntry.Instance.Settings.ProfileBased.Current.Limited.CardTraitAmountRenderingStyle,
+				value => ModEntry.Instance.Settings.ProfileBased.Current.Limited.CardTraitAmountRenderingStyle = value
+			).SetValueFormatter(
+				value => ModEntry.Instance.Localizations.Localize(["limited", "settings", nameof(ProfileSettings.Limited.CardTraitAmountRenderingStyle), "values", Enum.GetName(value)!])
+			).SetValueWidth(
+				_ => 80
+			)
+		];
+
+	internal static void OnModSettingsClosed()
+	{
+		ExhaustIcons.Clear();
+		NoExhaustIcons.Clear();
+	}
+
 	public static int GetBaseLimitedUses(string key, Upgrade upgrade)
 	{
 		if (!BaseLimitedUses.TryGetValue(key, out var perUpgrade))
@@ -311,10 +341,7 @@ internal sealed class LimitedManager : HookManager<IKokoroApi.IV2.ILimitedApi.IH
 					{
 						if (drawExhaustIcon)
 							Draw.Sprite(exhaustIcon, 0, 0);
-
-						var text = amount > 9 ? "+" : amount.ToString();
-						var textRect = Draw.Text(text, 0, 0, outline: Colors.black, dontDraw: true, dontSubstituteLocFont: true);
-						Draw.Text(text, exhaustIcon.Width - textRect.w, exhaustIcon.Height - textRect.h - 1, color: Colors.white, outline: Colors.black, dontSubstituteLocFont: true);
+						ModEntry.Instance.Settings.ProfileBased.Current.Limited.CardTraitAmountRenderingStyle.DrawCardTraitAmount(new(0, 0, exhaustIcon.Width, exhaustIcon.Height), amount);
 					},
 				});
 			}).Sprite;

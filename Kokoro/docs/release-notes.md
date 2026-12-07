@@ -4,6 +4,7 @@
 
 ## Upcoming release
 
+* Added new visual options for the Finite and Limited card traits, and changed the default style.
 * Added `ICostAction.DisabledVisualPaymentBehavior`.
 
 ## 2.16.4

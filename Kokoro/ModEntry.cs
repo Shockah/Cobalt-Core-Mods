@@ -1,4 +1,6 @@
-﻿using CobaltCoreModding.Definitions;
+﻿using System.Collections.Generic;
+using System.IO;
+using CobaltCoreModding.Definitions;
 using CobaltCoreModding.Definitions.ModContactPoints;
 using CobaltCoreModding.Definitions.ModManifests;
 using Microsoft.Extensions.Logging;
@@ -6,8 +8,7 @@ using Nanoray.PluginManager;
 using Newtonsoft.Json.Serialization;
 using Nickel;
 using Nickel.Legacy;
-using System.Collections.Generic;
-using System.IO;
+using Nickel.ModSettings;
 using IModManifest = CobaltCoreModding.Definitions.ModManifests.IModManifest;
 
 namespace Shockah.Kokoro;
@@ -37,6 +38,8 @@ public sealed class ModEntry : IModManifest, IApiProviderManifest, ISpriteManife
 	internal ILocalizationProvider<IReadOnlyList<string>> AnyLocalizations { get; private set; } = null!;
 	internal ILocaleBoundNonNullLocalizationProvider<IReadOnlyList<string>> Localizations { get; private set; } = null!;
 
+	internal Settings Settings { get; private set; } = new();
+
 	public void BootMod(IModLoaderContact contact)
 	{
 		Instance = this;
@@ -48,6 +51,7 @@ public sealed class ModEntry : IModManifest, IApiProviderManifest, ISpriteManife
 		Helper = helper;
 		Package = package;
 		Harmony = helper.Utilities.Harmony;
+		Settings = helper.Storage.LoadJson<Settings>(helper.Storage.GetMainStorageFile("json"));
 		
 		AnyLocalizations = new JsonLocalizationProvider(
 			tokenExtractor: new SimpleLocalizationTokenExtractor(),
@@ -93,6 +97,25 @@ public sealed class ModEntry : IModManifest, IApiProviderManifest, ISpriteManife
 		TimesPlayedManager.Setup(Harmony);
 		VariableHintTargetPlayerManager.Setup(Harmony);
 		WrappedActionManager.Setup(Harmony);
+		
+		helper.ModRegistry.AwaitApi<IModSettingsApi>(
+			"Nickel.ModSettings",
+			api => api.RegisterModSettings(api.MakeList([
+				api.MakeProfileSelector(
+					() => package.Manifest.DisplayName ?? package.Manifest.UniqueName,
+					Settings.ProfileBased
+				),
+				
+				.. FiniteManager.CreateModSettings(api),
+				.. LimitedManager.CreateModSettings(api),
+			]).SubscribeToOnMenuClose(_ =>
+			{
+				helper.Storage.SaveJson(helper.Storage.GetMainStorageFile("json"), Settings);
+				
+				FiniteManager.OnModSettingsClosed();
+				LimitedManager.OnModSettingsClosed();
+			}))
+		);
 		
 		FleetingManager.Instance.Register(HeavyManager.Instance, 0);
 		

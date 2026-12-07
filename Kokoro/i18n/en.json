@@ -294,6 +294,17 @@
 				"name": "Set Uses",
 				"description": "Set <c=cardtrait>limited</c> uses on this card to <c=boldPink>{{Amount}}</c>."
 			}
+		},
+		"settings": {
+			"CardTraitAmountRenderingStyle": {
+				"name": "Limited amount style",
+				"values": {
+					"Number": "Number",
+					"Dots": "Pips",
+					"WideDots": "Wide Pips",
+					"MixedDots": "Mixed Pips"
+				}
+			}
 		}
 	},
 	"finite": {
@@ -317,6 +328,17 @@
 			"Set": {
 				"name": "Set Uses",
 				"description": "Set <c=cardtrait>finite</c> uses on this card to <c=boldPink>{{Amount}}</c>."
+			}
+		},
+		"settings": {
+			"CardTraitAmountRenderingStyle": {
+				"name": "Finite amount style",
+				"values": {
+					"Number": "Number",
+					"Dots": "Pips",
+					"WideDots": "Wide Pips",
+					"MixedDots": "Mixed Pips"
+				}
 			}
 		}
 	},

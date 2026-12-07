@@ -1,17 +1,28 @@
-﻿using HarmonyLib;
-using Newtonsoft.Json;
-using Nickel;
-using Shockah.Shared;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.InteropServices;
+using HarmonyLib;
 using Microsoft.Extensions.Logging;
 using Nanoray.Shrike;
 using Nanoray.Shrike.Harmony;
+using Newtonsoft.Json;
+using Nickel;
+using Nickel.ModSettings;
+using Shockah.Shared;
 
 namespace Shockah.Kokoro;
+
+internal sealed partial class ProfileSettings
+{
+	public FiniteSettings Finite = new();
+	
+	public sealed class FiniteSettings
+	{
+		public CardTraitAmountRenderingStyle CardTraitAmountRenderingStyle = CardTraitAmountRenderingStyle.WideDots;
+	}
+}
 
 partial class ApiImplementation
 {
@@ -216,6 +227,22 @@ internal sealed class FiniteManager : HookManager<IKokoroApi.IV2.IFiniteApi.IHoo
 		);
 	}
 
+	internal static List<IModSettingsApi.IModSetting> CreateModSettings(IModSettingsApi api)
+		=> [
+			api.MakeEnumStepper(
+				() => ModEntry.Instance.Localizations.Localize(["finite", "settings", nameof(ProfileSettings.Finite.CardTraitAmountRenderingStyle), "name"]),
+				() => ModEntry.Instance.Settings.ProfileBased.Current.Finite.CardTraitAmountRenderingStyle,
+				value => ModEntry.Instance.Settings.ProfileBased.Current.Finite.CardTraitAmountRenderingStyle = value
+			).SetValueFormatter(
+				value => ModEntry.Instance.Localizations.Localize(["finite", "settings", nameof(ProfileSettings.Finite.CardTraitAmountRenderingStyle), "values", Enum.GetName(value)!])
+			).SetValueWidth(
+				_ => 80
+			)
+		];
+
+	internal static void OnModSettingsClosed()
+		=> Icons.Clear();
+
 	public static int GetBaseFiniteUses(string key, Upgrade upgrade)
 	{
 		if (!BaseFiniteUses.TryGetValue(key, out var perUpgrade))
@@ -287,10 +314,7 @@ internal sealed class FiniteManager : HookManager<IKokoroApi.IV2.IFiniteApi.IHoo
 				Actions = _ =>
 				{
 					Draw.Sprite(infiniteIcon, 0, 0);
-
-					var text = amount > 9 ? "+" : amount.ToString();
-					var textRect = Draw.Text(text, 0, 0, outline: Colors.black, dontDraw: true, dontSubstituteLocFont: true);
-					Draw.Text(text, infiniteIcon.Width - textRect.w, infiniteIcon.Height - textRect.h - 1, color: Colors.white, outline: Colors.black, dontSubstituteLocFont: true);
+					ModEntry.Instance.Settings.ProfileBased.Current.Finite.CardTraitAmountRenderingStyle.DrawCardTraitAmount(new(0, 0, infiniteIcon.Width, infiniteIcon.Height), amount);
 				},
 			});
 		}).Sprite;
