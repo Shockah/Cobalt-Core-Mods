@@ -2,7 +2,8 @@
 
 # Release notes
 
-## Upcoming release
+## 2.17.0
+Released 7 December 2026.
 
 * Added new visual options for the Finite and Limited card traits, and changed the default style.
 * Added `ICostAction.DisabledVisualPaymentBehavior`.
