@@ -17,6 +17,14 @@ namespace Shockah.NewLight;
 
 internal sealed class Abilities : IRegisterable
 {
+	private sealed class AbilityType
+	{
+		public ISpriteEntry BaseIcon = null!;
+		public readonly Dictionary<int, Spr> Icons = [];
+		public Func<State, Card?, string> TooltipTitleFunction = null!;
+		public Func<State, Card?, int?, string> TooltipDescriptionFunction = null!;
+	}
+	
 	public const string MOVEMENT_ABILITY = "Movement";
 	public const string MELEE_ABILITY = "Melee";
 	public const string UTILITY_ABILITY = "Utility";
@@ -25,17 +33,57 @@ internal sealed class Abilities : IRegisterable
 	public static ICardTraitEntry AbilityTrait { get; private set; } = null!;
 	public static ICardTraitEntry CooldownTrait { get; private set; } = null!;
 
-	private static ISpriteEntry BaseAbilityIcon = null!;
 	private static ISpriteEntry BaseCooldownIcon = null!;
-	private static readonly Dictionary<int, Spr> AbilityIcons = [];
+	private static AbilityType GenericAbilityType = null!;
+	private static readonly Dictionary<string, AbilityType> AbilityTypes = [];
 	private static readonly Dictionary<int, Spr> CooldownIcons = [];
-	private static readonly Dictionary<string, string> AbilityType = [];
+	private static readonly Dictionary<string, string> CardAbilityTypes = [];
 	private static readonly Dictionary<string, Dictionary<Upgrade, int>> CooldownPerUpgrade = [];
 	
 	public static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
-		BaseAbilityIcon = helper.Content.Sprites.RegisterSprite(package.PackageRoot.GetRelativeFile("assets/CardTraits/Ability.png"));
 		BaseCooldownIcon = helper.Content.Sprites.RegisterSprite(package.PackageRoot.GetRelativeFile("assets/CardTraits/Cooldown.png"));
+
+		GenericAbilityType = new()
+		{
+			BaseIcon = helper.Content.Sprites.RegisterSprite(package.PackageRoot.GetRelativeFile("assets/CardTraits/Ability.png")),
+			TooltipTitleFunction = (_, _) => ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Generic", "Name"]),
+			TooltipDescriptionFunction = (_, _, cooldown) => cooldown is null
+				? ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Generic", "Description", "WithoutCard"])
+				: ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Generic", "Description", "WithCard"], new { Amount = cooldown.Value }),
+		};
+		AbilityTypes[MOVEMENT_ABILITY] = new()
+		{
+			BaseIcon = helper.Content.Sprites.RegisterSprite(package.PackageRoot.GetRelativeFile("assets/CardTraits/AbilityMovement.png")),
+			TooltipTitleFunction = (_, _) => ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Movement", "Name"]),
+			TooltipDescriptionFunction = (_, _, cooldown) => cooldown is null
+				? ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Movement", "Description", "WithoutCard"])
+				: ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Movement", "Description", "WithCard"], new { Amount = cooldown.Value }),
+		};
+		AbilityTypes[MELEE_ABILITY] = new()
+		{
+			BaseIcon = helper.Content.Sprites.RegisterSprite(package.PackageRoot.GetRelativeFile("assets/CardTraits/AbilityMelee.png")),
+			TooltipTitleFunction = (_, _) => ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Melee", "Name"]),
+			TooltipDescriptionFunction = (_, _, cooldown) => cooldown is null
+				? ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Melee", "Description", "WithoutCard"])
+				: ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Melee", "Description", "WithCard"], new { Amount = cooldown.Value }),
+		};
+		AbilityTypes[UTILITY_ABILITY] = new()
+		{
+			BaseIcon = helper.Content.Sprites.RegisterSprite(package.PackageRoot.GetRelativeFile("assets/CardTraits/AbilityUtility.png")),
+			TooltipTitleFunction = (_, _) => ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Utility", "Name"]),
+			TooltipDescriptionFunction = (_, _, cooldown) => cooldown is null
+				? ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Utility", "Description", "WithoutCard"])
+				: ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Utility", "Description", "WithCard"], new { Amount = cooldown.Value }),
+		};
+		AbilityTypes[SUPER_ABILITY] = new()
+		{
+			BaseIcon = helper.Content.Sprites.RegisterSprite(package.PackageRoot.GetRelativeFile("assets/CardTraits/AbilitySuper.png")),
+			TooltipTitleFunction = (_, _) => ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Super", "Name"]),
+			TooltipDescriptionFunction = (_, _, cooldown) => cooldown is null
+				? ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Super", "Description", "WithoutCard"])
+				: ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Super", "Description", "WithCard"], new { Amount = cooldown.Value }),
+		};
 		
 		CooldownTrait = helper.Content.Cards.RegisterTrait("Cooldown", new()
 		{
@@ -69,24 +117,24 @@ internal sealed class Abilities : IRegisterable
 			Icon = (state, card) =>
 			{
 				var realState = MG.inst.g.state ?? state;
-				return ObtainAbilityIcon(card is null ? 10 : GetCooldown(realState, realState.route as Combat ?? DB.fakeCombat, card));
+				var abilityType = card is null ? null : GetAbilityType(card.Key());
+				return ObtainAbilityIcon(abilityType, card is null ? 10 : GetCooldown(realState, realState.route as Combat ?? DB.fakeCombat, card));
 			},
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["CardTrait", "Ability", "Name"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["CardTrait", "Ability", "Generic", "Name"]).Localize,
 			Tooltips = (state, card) =>
 			{
 				var realState = MG.inst.g.state ?? state;
 				int? cooldown = card is null ? null : GetCooldown(realState, realState.route as Combat ?? DB.fakeCombat, card);
-				var description = cooldown is null
-					? ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Description", "WithoutCard"])
-					: ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Description", "WithCard"], new { Amount = cooldown.Value });
+				var abilityType = card is null ? null : GetAbilityType(card.Key());
+				var abilityTypeData = abilityType is null ? GenericAbilityType : AbilityTypes.GetValueOrDefault(abilityType, GenericAbilityType);
 
 				return [
 					new GlossaryTooltip($"cardtrait.{package.Manifest.UniqueName}::Ability")
 					{
-						Icon = ObtainAbilityIcon(cooldown ?? 10),
+						Icon = ObtainAbilityIcon(abilityType, cooldown ?? 10),
 						TitleColor = Colors.cardtrait,
-						Title = ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Name"]),
-						Description = description,
+						Title = abilityTypeData.TooltipTitleFunction(state, card),
+						Description = abilityTypeData.TooltipDescriptionFunction(state, card, cooldown),
 					}
 				];
 			}
@@ -176,13 +224,13 @@ internal sealed class Abilities : IRegisterable
 	public static void SetAbilityType(string key, string? value)
 	{
 		if (value is null)
-			AbilityType.Remove(key);
+			CardAbilityTypes.Remove(key);
 		else
-			AbilityType[key] = value;
+			CardAbilityTypes[key] = value;
 	}
 
 	public static string? GetAbilityType(string key)
-		=> AbilityType.GetValueOrDefault(key);
+		=> CardAbilityTypes.GetValueOrDefault(key);
 	
 	public static void SetBaseCooldown(string key, int value)
 	{
@@ -239,15 +287,17 @@ internal sealed class Abilities : IRegisterable
 			state.GetCurrentQueue().Queue(new AAddArtifact { artifact = new OrbsOfPowerArtifact() });
 	}
 
-	private static Spr ObtainAbilityIcon(int amount)
+	private static Spr ObtainAbilityIcon(string? abilityType, int amount)
 	{
+		var abilityTypeData = abilityType is null ? GenericAbilityType : AbilityTypes.GetValueOrDefault(abilityType, GenericAbilityType);
+		
 		amount = Math.Clamp(amount, 0, 10);
-		if (AbilityIcons.TryGetValue(amount, out var icon))
+		if (abilityTypeData.Icons.TryGetValue(amount, out var icon))
 			return icon;
 
-		icon = ModEntry.Instance.Helper.Content.Sprites.RegisterSprite($"Ability{amount}", () =>
+		icon = ModEntry.Instance.Helper.Content.Sprites.RegisterSprite($"Ability::{(abilityTypeData == GenericAbilityType ? "Generic" : abilityType)}::Amount{amount}", () =>
 		{
-			var baseIcon = SpriteLoader.Get(BaseAbilityIcon.Sprite)!;
+			var baseIcon = SpriteLoader.Get(abilityTypeData.BaseIcon.Sprite)!;
 			return TextureUtils.CreateTexture(new(baseIcon.Width, baseIcon.Height)
 			{
 				Actions = _ =>
@@ -258,7 +308,7 @@ internal sealed class Abilities : IRegisterable
 			});
 		}).Sprite;
 
-		AbilityIcons[amount] = icon;
+		abilityTypeData.Icons[amount] = icon;
 		return icon;
 	}
 

@@ -117,10 +117,40 @@
 	},
 	"CardTrait": {
 		"Ability": {
-			"Name": "Ability",
-			"Description": {
-				"WithoutCard": "When combat starts or this card gets discarded, it gets put into the <c=keyword>ability pile</c> and gains <c=cardtrait>Cooldown</c>.",
-				"WithCard": "When combat starts or this card gets discarded, it gets put into the <c=keyword>ability pile</c> and gains <c=cardtrait>Cooldown {{Amount}}</c>."
+			"Generic": {
+				"Name": "Ability",
+				"Description": {
+					"WithoutCard": "When combat starts or this card gets discarded, it gets put into the <c=keyword>ability pile</c> and gains <c=cardtrait>Cooldown</c>.",
+					"WithCard": "When combat starts or this card gets discarded, it gets put into the <c=keyword>ability pile</c> and gains <c=cardtrait>Cooldown {{Amount}}</c>."
+				}
+			},
+			"Movement": {
+				"Name": "Movement Ability",
+				"Description": {
+					"WithoutCard": "When combat starts or this card gets discarded, it gets put into the <c=keyword>ability pile</c> and gains <c=cardtrait>Cooldown</c>. <c=downside>If you have a <c=cardtrait>Movement Ability</c> in your deck, you won't be offered more.</c>",
+					"WithCard": "When combat starts or this card gets discarded, it gets put into the <c=keyword>ability pile</c> and gains <c=cardtrait>Cooldown {{Amount}}</c>. <c=downside>If you have a <c=cardtrait>Movement Ability</c> in your deck, you won't be offered more.</c>"
+				}
+			},
+			"Utility": {
+				"Name": "Utility Ability",
+				"Description": {
+					"WithoutCard": "When combat starts or this card gets discarded, it gets put into the <c=keyword>ability pile</c> and gains <c=cardtrait>Cooldown</c>. <c=downside>If you have a <c=cardtrait>Utility Ability</c> in your deck, you won't be offered more.</c>",
+					"WithCard": "When combat starts or this card gets discarded, it gets put into the <c=keyword>ability pile</c> and gains <c=cardtrait>Cooldown {{Amount}}</c>. <c=downside>If you have a <c=cardtrait>Utility Ability</c> in your deck, you won't be offered more.</c>"
+				}
+			},
+			"Melee": {
+				"Name": "Melee Ability",
+				"Description": {
+					"WithoutCard": "When combat starts or this card gets discarded, it gets put into the <c=keyword>ability pile</c> and gains <c=cardtrait>Cooldown</c>. <c=downside>If you have a <c=cardtrait>Melee Ability</c> in your deck, you won't be offered more.</c>",
+					"WithCard": "When combat starts or this card gets discarded, it gets put into the <c=keyword>ability pile</c> and gains <c=cardtrait>Cooldown {{Amount}}</c>. <c=downside>If you have a <c=cardtrait>Melee Ability</c> in your deck, you won't be offered more.</c>"
+				}
+			},
+			"Super": {
+				"Name": "Super Ability",
+				"Description": {
+					"WithoutCard": "When combat starts or this card gets discarded, it gets put into the <c=keyword>ability pile</c> and gains <c=cardtrait>Cooldown</c>. <c=downside>If you have a <c=cardtrait>Super Ability</c> in your deck, you won't be offered more.</c>",
+					"WithCard": "When combat starts or this card gets discarded, it gets put into the <c=keyword>ability pile</c> and gains <c=cardtrait>Cooldown {{Amount}}</c>. <c=downside>If you have a <c=cardtrait>Super Ability</c> in your deck, you won't be offered more.</c>"
+				}
 			}
 		},
 		"Cooldown": {
