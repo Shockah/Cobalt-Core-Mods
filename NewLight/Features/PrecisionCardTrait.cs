@@ -129,10 +129,7 @@ internal sealed class PrecisionCardTrait : HookManager<PrecisionCardTrait.IHook>
 				Actions = _ =>
 				{
 					Draw.Sprite(baseIcon, 0, 0);
-
-					var text = amount > 9 ? "+" : amount.ToString();
-					var textRect = Draw.Text(text, 0, 0, outline: Colors.black, dontDraw: true, dontSubstituteLocFont: true);
-					Draw.Text(text, baseIcon.Width - textRect.w, baseIcon.Height - textRect.h - 1, color: Colors.white, outline: Colors.black, dontSubstituteLocFont: true);
+					CardTraitAmountRenderingStyle.Dots.DrawCardTraitAmount(new(0, 0, baseIcon.Width, baseIcon.Height), amount);
 				},
 			});
 		}).Sprite;
