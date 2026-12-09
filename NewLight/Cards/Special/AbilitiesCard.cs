@@ -12,6 +12,8 @@ namespace Shockah.NewLight;
 
 internal class AbilitiesCard : Card, IRegisterable, IHasCustomCardTraits
 {
+	public bool WithoutActions;
+	
 	public static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
 		helper.Content.Cards.RegisterCard(MethodBase.GetCurrentMethod()!.DeclaringType!.Name, new()
@@ -44,7 +46,7 @@ internal class AbilitiesCard : Card, IRegisterable, IHasCustomCardTraits
 		=> new HashSet<ICardTraitEntry> { ModEntry.Instance.KokoroApi.Fleeting.Trait };
 
 	public override List<CardAction> GetActions(State s, Combat c)
-		=> [
+		=> WithoutActions ? [] : [
 			ModEntry.Instance.KokoroApi.CustomCardBrowseSource
 				.ModifyCardSelect(new ACardSelect { browseAction = new BrowseAction() })
 				.SetCustomBrowseSource(new BrowseSource()).AsCardAction,

@@ -60,13 +60,16 @@ internal sealed class Abilities : IRegisterable
 				];
 
 				if (currentCooldown is not null)
-					tooltips.Add(new GlossaryTooltip($"cardtrait.{package.Manifest.UniqueName}::AbilityCooldown")
-					{
-						Icon = CooldownIcon.Sprite,
-						TitleColor = Colors.cardtrait,
-						Title = ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Cooldown", "Name"], new { Amount = currentCooldown.Value }),
-						Description = ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Cooldown", "Description"]),
-					});
+					tooltips.AddRange([
+						new GlossaryTooltip($"cardtrait.{package.Manifest.UniqueName}::AbilityCooldown")
+						{
+							Icon = CooldownIcon.Sprite,
+							TitleColor = Colors.cardtrait,
+							Title = ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Cooldown", "Name"], new { Amount = currentCooldown.Value }),
+							Description = ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Cooldown", "Description"]),
+						},
+						new TTCard { card = new AbilitiesCard { WithoutActions = true }, showCardTraitTooltips = false },
+					]);
 
 				return tooltips;
 			}
