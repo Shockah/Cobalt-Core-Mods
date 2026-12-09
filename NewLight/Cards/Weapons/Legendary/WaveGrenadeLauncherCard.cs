@@ -8,14 +8,8 @@ namespace Shockah.NewLight;
 
 internal class WaveGrenadeLauncherCard : LegendaryWeaponCard, WeaponCard.IEnergyFree, WeaponCard.IUsesAmmo, WeaponCard.ICannotCrit, IRegisterable
 {
-	protected override Dictionary<WeaponElement, string> ElementWeaponNames { get; } = new()
-	{
-		{ WeaponElement.Arc, "Forbearance" },
-		{ WeaponElement.Solar, "Explosive Temper" },
-		{ WeaponElement.Void, "Romantic Death" },
-		{ WeaponElement.Stasis, "New Pacific Epitaph" },
-		{ WeaponElement.Strand, "Tusk of the Boar" },
-	};
+	protected override WeaponElementFlags PossibleWeaponElements
+		=> WeaponElementFlags.NonKinetic;
 	
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
@@ -29,7 +23,7 @@ internal class WaveGrenadeLauncherCard : LegendaryWeaponCard, WeaponCard.IEnergy
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "WaveGrenadeLauncher"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "WaveGrenadeLauncher", "BaseName"]).Localize,
 		});
 		
 		Ammo.SetBaseSpecialCost(entry.UniqueName, 2);

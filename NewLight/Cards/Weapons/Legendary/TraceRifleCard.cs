@@ -8,14 +8,8 @@ namespace Shockah.NewLight;
 
 internal class TraceRifleCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo.IOnlyOne, WeaponCard.IRepeatable, WeaponCard.IEnergyFree, IRegisterable
 {
-	protected override Dictionary<WeaponElement, string> ElementWeaponNames { get; } = new()
-	{
-		{ WeaponElement.Arc, "Keraunios" },
-		{ WeaponElement.Solar, "Retraced Path" },
-		{ WeaponElement.Void, "Hollow Denial" },
-		{ WeaponElement.Stasis, "Action Item" },
-		{ WeaponElement.Strand, "Unsworn" },
-	};
+	protected override WeaponElementFlags PossibleWeaponElements
+		=> WeaponElementFlags.NonKinetic;
 
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
@@ -29,7 +23,7 @@ internal class TraceRifleCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo.IOnlyO
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "TraceRifle"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "TraceRifle", "BaseName"]).Localize,
 		});
 		
 		Ammo.SetBaseSpecialCost(entry.UniqueName, 1);

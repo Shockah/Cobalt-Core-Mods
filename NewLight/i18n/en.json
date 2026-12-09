@@ -463,30 +463,257 @@
 		},
 		"Weapon": {
 			"Legendary": {
-				"AdaptiveGrenadeLauncher": "Adaptive Launcher",
-				"AdaptiveSidearm": "Adaptive Sidearm",
-				"AdaptiveSniperRifle": "Adaptive SniperRifle",
-				"AggressiveShotgun": "Aggressive Shotgun",
-				"AutoRifle": "Auto Rifle",
-				"BurstSidearm": "Burst Sidearm",
-				"CombatBow": "Combat Bow",
-				"HandCannon": "Hand Cannon",
-				"HighImpactFusionRifle": "Hi-Impact FusionRifle",
-				"HighImpactSniperRifle": "Hi-Impact SniperRifle",
-				"LightweightGrenadeLauncher": "Lightweight Launcher",
-				"LightweightSword": "Lightweight Sword",
-				"LinearFusionRifle": "Linear FusionRifle",
-				"MachineGun": "Machine Gun",
-				"MissilePulseRifle": "Missile Pulse Rifle",
-				"PulseRifle": "Pulse Rifle",
-				"RapidFireFusionRifle": "Rapid-Fire FusionRifle",
-				"RapidFireShotgun": "Rapid-Fire Shotgun",
-				"RocketLauncher": "Rocket Launcher",
-				"ScoutRifle": "Scout Rifle",
-				"SubmachineGun": "Submachine Gun",
-				"TraceRifle": "Trace Rifle",
-				"VortexSword": "Vortex Sword",
-				"WaveGrenadeLauncher": "Wave Launcher"
+				"AdaptiveGrenadeLauncher": {
+					"BaseName": "Adaptive Launcher",
+					"ElementName": {
+						"Arc": "Wendigo GL3",
+						"Solar": "Canis Major",
+						"Void": "Edge Transit",
+						"Stasis": "VS Chill Inhibitor",
+						"Strand": "The Ever-Present"
+					}
+				},
+				"AdaptiveSidearm": {
+					"BaseName": "Adaptive Sidearm",
+					"ElementName": {
+						"Kinetic": "Spoiler Alert",
+						"Arc": "Anonymous Autumn",
+						"Solar": "Drang",
+						"Void": "Compact Defender",
+						"Stasis": "Faustus Decline",
+						"Strand": "Mykel's Reverence"
+					}
+				},
+				"AdaptiveSniperRifle": {
+					"BaseName": "Adaptive SniperRifle",
+					"ElementName": {
+						"Kinetic": "Alone as a god",
+						"Arc": "Adored",
+						"Solar": "Beloved",
+						"Void": "1000 Yard Stare",
+						"Stasis": "Locus Locutus",
+						"Strand": "ALLEN 05"
+					}
+				},
+				"AggressiveShotgun": {
+					"BaseName": "Aggressive Shotgun",
+					"ElementName": {
+						"Kinetic": "Astral Horizon",
+						"Arc": "Found Verdict",
+						"Solar": "Compass Rose",
+						"Void": "A Sudden Death",
+						"Stasis": "Fractethyst",
+						"Strand": "Supercluster"
+					}
+				},
+				"AutoRifle": {
+					"BaseName": "Auto Rifle",
+					"ElementName": {
+						"Kinetic": "Breakneck",
+						"Arc": "Shadow Price",
+						"Solar": "The Ringing Nail",
+						"Void": "Gnawing Hunger",
+						"Stasis": "Horror Story",
+						"Strand": "Rufus's Fury"
+					}
+				},
+				"BurstSidearm": {
+					"BaseName": "Burst Sidearm",
+					"ElementName": {
+						"Kinetic": "Empirical Evidence",
+						"Arc": "The Last Dance",
+						"Solar": "Evening SI4",
+						"Void": "Brass Attacks",
+						"Stasis": "Peacebond",
+						"Strand": "Breachlight"
+					}
+				},
+				"CombatBow": {
+					"BaseName": "Combat Bow",
+					"ElementName": {
+						"Kinetic": "Biting Winds",
+						"Arc": "Point of the Stag",
+						"Solar": "Tyranny of Heaven",
+						"Void": "Convened Recurve",
+						"Stasis": "The Spiteful Fang",
+						"Strand": "Vengeful Whisper"
+					}
+				},
+				"HandCannon": {
+					"BaseName": "Hand Cannon",
+					"ElementName": {
+						"Kinetic": "Fatebringer",
+						"Arc": "Nation of Beasts",
+						"Solar": "Igneous Hammer",
+						"Void": "Bottom Dollar",
+						"Stasis": "Eyasluna",
+						"Strand": "Better Devils"
+					}
+				},
+				"HighImpactFusionRifle": {
+					"BaseName": "Hi-Impact FusionRifle",
+					"ElementName": {
+						"Arc": "Loaded Question",
+						"Solar": "Finite Maybe",
+						"Void": "Coriolis Force",
+						"Stasis": "Deliverance",
+						"Strand": "Resounding"
+					}
+				},
+				"HighImpactSniperRifle": {
+					"BaseName": "Hi-Impact SniperRifle",
+					"ElementName": {
+						"Kinetic": "Succession",
+						"Arc": "Occluded Finality",
+						"Solar": "Last Foray",
+						"Void": "Frozen Orbit",
+						"Stasis": "Critical Anomaly",
+						"Strand": "Volta Bracket"
+					}
+				},
+				"LightweightGrenadeLauncher": {
+					"BaseName": "Lightweight Launcher",
+					"ElementName": {
+						"Kinetic": "Mountaintop",
+						"Arc": "Salvager's Salvo",
+						"Solar": "Empty Vessel",
+						"Void": "Wilderflight",
+						"Stasis": "Lingering Dread",
+						"Strand": "Gizmo Weft"
+					}
+				},
+				"LightweightSword": {
+					"BaseName": "Lightweight Sword",
+					"ElementName": {
+						"Arc": "Goldtusk",
+						"Solar": "Abide the Return",
+						"Void": "Sullen Claw",
+						"Stasis": "Zephyr",
+						"Strand": "Abyssal Edge"
+					}
+				},
+				"LinearFusionRifle": {
+					"BaseName": "Linear FusionRifle",
+					"ElementName": {
+						"Arc": "Stormchaser",
+						"Solar": "Cataclysmic",
+						"Void": "Taipan-4fr",
+						"Stasis": "Reed's Regret",
+						"Strand": "Laser Painter"
+					}
+				},
+				"MachineGun": {
+					"BaseName": "Machine Gun",
+					"ElementName": {
+						"Arc": "21% Delirium",
+						"Solar": "Fixed Odds",
+						"Void": "Hammerhead",
+						"Stasis": "Chain of Command",
+						"Strand": "Qua Vinctus IV"
+					}
+				},
+				"MissilePulseRifle": {
+					"BaseName": "Missile Pulse Rifle",
+					"ElementName": {
+						"Arc": "Psi Aeterna IV",
+						"Solar": "Veillantif-D",
+						"Strand": "Mint Retro"
+					}
+				},
+				"PulseRifle": {
+					"BaseName": "Pulse Rifle",
+					"ElementName": {
+						"Kinetic": "The Messenger",
+						"Arc": "Horror's Least",
+						"Solar": "Darkest Before",
+						"Void": "Gridskipper",
+						"Stasis": "Syncopation -53",
+						"Strand": "Relentless"
+					}
+				},
+				"RapidFireFusionRifle": {
+					"BaseName": "Rapid-Fire FusionRifle",
+					"ElementName": {
+						"Arc": "Iterative Loop",
+						"Solar": "Dream Breaker",
+						"Void": "Null Composure",
+						"Stasis": "Riptide",
+						"Strand": "Scatter Signal"
+					}
+				},
+				"RapidFireShotgun": {
+					"BaseName": "Rapid-Fire Shotgun",
+					"ElementName": {
+						"Kinetic": "Perfect Paradox",
+						"Arc": "The Deicide",
+						"Solar": "Seventh Seraph CQC-12",
+						"Void": "Basso Ostinato",
+						"Stasis": "One Small Step",
+						"Strand": "Until Its Return"
+					}
+				},
+				"RocketLauncher": {
+					"BaseName": "Rocket Launcher",
+					"ElementName": {
+						"Arc": "The Hothead",
+						"Solar": "Hezen Vengeance",
+						"Void": "Tomorrow's Answer",
+						"Stasis": "The When and Where",
+						"Strand": "Cynosure"
+					}
+				},
+				"ScoutRifle": {
+					"BaseName": "Scout Rifle",
+					"ElementName": {
+						"Kinetic": "Nameless Midnight",
+						"Arc": "Voltaic Shade",
+						"Solar": "Trustee",
+						"Void": "Vouchsafe",
+						"Stasis": "Live Fire",
+						"Strand": "Taraxippos"
+					}
+				},
+				"SubmachineGun": {
+					"BaseName": "Submachine Gun",
+					"ElementName": {
+						"Kinetic": "Submission",
+						"Arc": "IKELOS SMG v1.0.3",
+						"Solar": "MIDA Mini-Tool",
+						"Void": "The Recluse",
+						"Stasis": "Forensic Nightmare",
+						"Strand": "The Immortal"
+					}
+				},
+				"TraceRifle": {
+					"BaseName": "Trace Rifle",
+					"ElementName": {
+						"Arc": "Keraunios",
+						"Solar": "Retraced Path",
+						"Void": "Hollow Denial",
+						"Stasis": "Action Item",
+						"Strand": "Unsworn"
+					}
+				},
+				"VortexSword": {
+					"BaseName": "Vortex Sword",
+					"ElementName": {
+						"Arc": "Night Terror",
+						"Solar": "False Idols",
+						"Void": "Falling Guillotine",
+						"Stasis": "The Slammer",
+						"Strand": "Thin Precipice"
+					}
+				},
+				"WaveGrenadeLauncher": {
+					"BaseName": "Wave Launcher",
+					"ElementName": {
+						"Arc": "Forbearance",
+						"Solar": "Explosive Temper",
+						"Void": "Romantic Death",
+						"Stasis": "New Pacific Epitaph",
+						"Strand": "Tusk of the Boar"
+					}
+				}
 			},
 			"Exotic": {
 				"DeadMansTale": {

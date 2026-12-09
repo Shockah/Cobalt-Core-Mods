@@ -8,14 +8,8 @@ namespace Shockah.NewLight;
 
 internal class RocketLauncherCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo.IOverHalf, WeaponCard.ICannotCrit, IRegisterable
 {
-	protected override Dictionary<WeaponElement, string> ElementWeaponNames { get; } = new()
-	{
-		{ WeaponElement.Arc, "The Hothead" },
-		{ WeaponElement.Solar, "Hezen Vengeance" },
-		{ WeaponElement.Void, "Tomorrow's Answer" },
-		{ WeaponElement.Stasis, "The When and Where" },
-		{ WeaponElement.Strand, "Cynosure" },
-	};
+	protected override WeaponElementFlags PossibleWeaponElements
+		=> WeaponElementFlags.NonKinetic;
 	
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
@@ -29,7 +23,7 @@ internal class RocketLauncherCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo.IO
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "RocketLauncher"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "RocketLauncher", "BaseName"]).Localize,
 		});
 		
 		Ammo.SetBaseHeavyCost(entry.UniqueName, 3);

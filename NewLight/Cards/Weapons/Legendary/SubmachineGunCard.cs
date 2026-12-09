@@ -8,15 +8,8 @@ namespace Shockah.NewLight;
 
 internal class SubmachineGunCard : LegendaryWeaponCard, WeaponCard.IRepeatable, WeaponCard.IZeroDamageAttacks, IRegisterable
 {
-	protected override Dictionary<WeaponElement, string> ElementWeaponNames { get; } = new()
-	{
-		{ WeaponElement.Kinetic, "Submission" },
-		{ WeaponElement.Arc, "IKELOS SMG v1.0.3" },
-		{ WeaponElement.Solar, "MIDA Mini-Tool" },
-		{ WeaponElement.Void, "The Recluse" },
-		{ WeaponElement.Stasis, "Forensic Nightmare" },
-		{ WeaponElement.Strand, "The Immortal" },
-	};
+	protected override WeaponElementFlags PossibleWeaponElements
+		=> WeaponElementFlags.All;
 	
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
@@ -30,7 +23,7 @@ internal class SubmachineGunCard : LegendaryWeaponCard, WeaponCard.IRepeatable, 
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "SubmachineGun"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "SubmachineGun", "BaseName"]).Localize,
 		});
 		
 		ModEntry.Instance.KokoroApi.Finite.SetBaseFiniteUses(entry.UniqueName, 2);

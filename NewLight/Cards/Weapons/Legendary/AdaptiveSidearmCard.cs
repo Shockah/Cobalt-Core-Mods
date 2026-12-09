@@ -8,15 +8,8 @@ namespace Shockah.NewLight;
 
 internal class AdaptiveSidearmCard : LegendaryWeaponCard, WeaponCard.IEnergyFree, IRegisterable
 {
-	protected override Dictionary<WeaponElement, string> ElementWeaponNames { get; } = new()
-	{
-		{ WeaponElement.Kinetic, "Spoiler Alert" },
-		{ WeaponElement.Arc, "Anonymous Autumn" },
-		{ WeaponElement.Solar, "Drang" },
-		{ WeaponElement.Void, "Compact Defender" },
-		{ WeaponElement.Stasis, "Faustus Decline" },
-		{ WeaponElement.Strand, "Mykel's Reverence" },
-	};
+	protected override WeaponElementFlags PossibleWeaponElements
+		=> WeaponElementFlags.All;
 
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
@@ -30,7 +23,7 @@ internal class AdaptiveSidearmCard : LegendaryWeaponCard, WeaponCard.IEnergyFree
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "AdaptiveSidearm"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "AdaptiveSidearm", "BaseName"]).Localize,
 		});
 	}
 

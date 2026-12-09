@@ -8,15 +8,8 @@ namespace Shockah.NewLight;
 
 internal class RapidFireShotgunCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo.IOnlyOne, WeaponCard.IRepeatable, IRegisterable
 {
-	protected override Dictionary<WeaponElement, string> ElementWeaponNames { get; } = new()
-	{
-		{ WeaponElement.Kinetic, "Perfect Paradox" },
-		{ WeaponElement.Arc, "The Deicide" },
-		{ WeaponElement.Solar, "Seventh Seraph CQC-12" },
-		{ WeaponElement.Void, "Basso Ostinato" },
-		{ WeaponElement.Stasis, "One Small Step" },
-		{ WeaponElement.Strand, "Until Its Return" },
-	};
+	protected override WeaponElementFlags PossibleWeaponElements
+		=> WeaponElementFlags.All;
 
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
@@ -30,7 +23,7 @@ internal class RapidFireShotgunCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo.
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "RapidFireShotgun"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "RapidFireShotgun", "BaseName"]).Localize,
 		});
 		
 		Ammo.SetBaseSpecialCost(entry.UniqueName, 1);

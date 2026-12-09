@@ -8,14 +8,8 @@ namespace Shockah.NewLight;
 
 internal class AdaptiveGrenadeLauncherCard : LegendaryWeaponCard, WeaponCard.IRepeatable, WeaponCard.IUsesAmmo, WeaponCard.ICannotCrit, IRegisterable
 {
-	protected override Dictionary<WeaponElement, string> ElementWeaponNames { get; } = new()
-	{
-		{ WeaponElement.Arc, "Wendigo GL3" },
-		{ WeaponElement.Solar, "Canis Major" },
-		{ WeaponElement.Void, "Edge Transit" },
-		{ WeaponElement.Stasis, "VS Chill Inhibitor" },
-		{ WeaponElement.Strand, "The Ever-Present" },
-	};
+	protected override WeaponElementFlags PossibleWeaponElements
+		=> WeaponElementFlags.NonKinetic;
 
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
@@ -29,7 +23,7 @@ internal class AdaptiveGrenadeLauncherCard : LegendaryWeaponCard, WeaponCard.IRe
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "AdaptiveGrenadeLauncher"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "AdaptiveGrenadeLauncher", "BaseName"]).Localize,
 		});
 		
 		Ammo.SetBaseHeavyCost(entry.UniqueName, 2);

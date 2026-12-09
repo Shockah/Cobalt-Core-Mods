@@ -8,12 +8,8 @@ namespace Shockah.NewLight;
 
 internal class MissilePulseRifleCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo.IOverHalf, WeaponCard.ICannotCrit, IRegisterable
 {
-	protected override Dictionary<WeaponElement, string> ElementWeaponNames { get; } = new()
-	{
-		{ WeaponElement.Arc, "Psi Aeterna IV" },
-		{ WeaponElement.Solar, "Veillantif-D" },
-		{ WeaponElement.Strand, "Mint Retro" },
-	};
+	protected override WeaponElementFlags PossibleWeaponElements
+		=> WeaponElementFlags.Arc | WeaponElementFlags.Solar | WeaponElementFlags.Strand;
 	
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
@@ -27,7 +23,7 @@ internal class MissilePulseRifleCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "MissilePulseRifle"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "MissilePulseRifle", "BaseName"]).Localize,
 		});
 		
 		Ammo.SetBaseSpecialCost(entry.UniqueName, 3);

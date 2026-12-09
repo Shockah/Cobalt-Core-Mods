@@ -8,14 +8,8 @@ namespace Shockah.NewLight;
 
 internal class MachineGunCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo.IOnlyOne, WeaponCard.IRepeatable, IRegisterable
 {
-	protected override Dictionary<WeaponElement, string> ElementWeaponNames { get; } = new()
-	{
-		{ WeaponElement.Arc, "21% Delirium" },
-		{ WeaponElement.Solar, "Fixed Odds" },
-		{ WeaponElement.Void, "Hammerhead" },
-		{ WeaponElement.Stasis, "Chain of Command" },
-		{ WeaponElement.Strand, "Qua Vinctus IV" },
-	};
+	protected override WeaponElementFlags PossibleWeaponElements
+		=> WeaponElementFlags.NonKinetic;
 
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
@@ -29,7 +23,7 @@ internal class MachineGunCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo.IOnlyO
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "MachineGun"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "MachineGun", "BaseName"]).Localize,
 		});
 		
 		Ammo.SetBaseHeavyCost(entry.UniqueName, 1);

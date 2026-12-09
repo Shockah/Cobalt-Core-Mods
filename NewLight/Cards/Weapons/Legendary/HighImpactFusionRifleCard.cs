@@ -8,14 +8,8 @@ namespace Shockah.NewLight;
 
 internal class HighImpactFusionRifleCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo, WeaponCard.ICannotCrit, IRegisterable
 {
-	protected override Dictionary<WeaponElement, string> ElementWeaponNames { get; } = new()
-	{
-		{ WeaponElement.Arc, "Loaded Question" },
-		{ WeaponElement.Solar, "Finite Maybe" },
-		{ WeaponElement.Void, "Coriolis Force" },
-		{ WeaponElement.Stasis, "Deliverance" },
-		{ WeaponElement.Strand, "Resounding" },
-	};
+	protected override WeaponElementFlags PossibleWeaponElements
+		=> WeaponElementFlags.NonKinetic;
 	
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
@@ -29,7 +23,7 @@ internal class HighImpactFusionRifleCard : LegendaryWeaponCard, WeaponCard.IUses
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "HighImpactFusionRifle"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "HighImpactFusionRifle", "BaseName"]).Localize,
 		});
 		
 		Ammo.SetBaseSpecialCost(entry.UniqueName, 2);

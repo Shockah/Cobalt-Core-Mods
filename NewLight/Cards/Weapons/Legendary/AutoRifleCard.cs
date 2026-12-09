@@ -8,15 +8,8 @@ namespace Shockah.NewLight;
 
 internal class AutoRifleCard : LegendaryWeaponCard, WeaponCard.IRepeatable, IRegisterable
 {
-	protected override Dictionary<WeaponElement, string> ElementWeaponNames { get; } = new()
-	{
-		{ WeaponElement.Kinetic, "Breakneck" },
-		{ WeaponElement.Arc, "Shadow Price" },
-		{ WeaponElement.Solar, "The Ringing Nail" },
-		{ WeaponElement.Void, "Gnawing Hunger" },
-		{ WeaponElement.Stasis, "Horror Story" },
-		{ WeaponElement.Strand, "Rufus's Fury" },
-	};
+	protected override WeaponElementFlags PossibleWeaponElements
+		=> WeaponElementFlags.All;
 	
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
@@ -30,7 +23,7 @@ internal class AutoRifleCard : LegendaryWeaponCard, WeaponCard.IRepeatable, IReg
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "AutoRifle"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "AutoRifle", "BaseName"]).Localize,
 		});
 		
 		ModEntry.Instance.KokoroApi.Finite.SetBaseFiniteUses(entry.UniqueName, 3);

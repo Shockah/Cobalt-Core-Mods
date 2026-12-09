@@ -8,15 +8,8 @@ namespace Shockah.NewLight;
 
 internal class AggressiveShotgunCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo.IOnlyOne, IRegisterable
 {
-	protected override Dictionary<WeaponElement, string> ElementWeaponNames { get; } = new()
-	{
-		{ WeaponElement.Kinetic, "Astral Horizon" },
-		{ WeaponElement.Arc, "Found Verdict" },
-		{ WeaponElement.Solar, "Compass Rose" },
-		{ WeaponElement.Void, "A Sudden Death" },
-		{ WeaponElement.Stasis, "Fractethyst" },
-		{ WeaponElement.Strand, "Supercluster" },
-	};
+	protected override WeaponElementFlags PossibleWeaponElements
+		=> WeaponElementFlags.All;
 
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
@@ -30,7 +23,7 @@ internal class AggressiveShotgunCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "AggressiveShotgun"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "AggressiveShotgun", "BaseName"]).Localize,
 		});
 		
 		Ammo.SetBaseSpecialCost(entry.UniqueName, 1);

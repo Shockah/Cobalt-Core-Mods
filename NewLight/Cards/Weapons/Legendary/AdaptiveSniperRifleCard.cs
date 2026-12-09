@@ -8,15 +8,8 @@ namespace Shockah.NewLight;
 
 internal class AdaptiveSniperRifleCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo, IRegisterable
 {
-	protected override Dictionary<WeaponElement, string> ElementWeaponNames { get; } = new()
-	{
-		{ WeaponElement.Kinetic, "Alone as a god" },
-		{ WeaponElement.Arc, "Adored" },
-		{ WeaponElement.Solar, "Beloved" },
-		{ WeaponElement.Void, "1000 Yard Stare" },
-		{ WeaponElement.Stasis, "Locus Locutus" },
-		{ WeaponElement.Strand, "ALLEN 05" },
-	};
+	protected override WeaponElementFlags PossibleWeaponElements
+		=> WeaponElementFlags.All;
 	
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
@@ -30,7 +23,7 @@ internal class AdaptiveSniperRifleCard : LegendaryWeaponCard, WeaponCard.IUsesAm
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "AdaptiveSniperRifle"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "AdaptiveSniperRifle", "BaseName"]).Localize,
 		});
 		
 		Ammo.SetBaseSpecialCost(entry.UniqueName, 2);

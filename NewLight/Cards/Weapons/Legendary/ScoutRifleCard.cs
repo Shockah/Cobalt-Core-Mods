@@ -8,15 +8,8 @@ namespace Shockah.NewLight;
 
 internal class ScoutRifleCard : LegendaryWeaponCard, WeaponCard.IPierces, IRegisterable
 {
-	protected override Dictionary<WeaponElement, string> ElementWeaponNames { get; } = new()
-	{
-		{ WeaponElement.Kinetic, "Nameless Midnight" },
-		{ WeaponElement.Arc, "Voltaic Shade" },
-		{ WeaponElement.Solar, "Trustee" },
-		{ WeaponElement.Void, "Vouchsafe" },
-		{ WeaponElement.Stasis, "Live Fire" },
-		{ WeaponElement.Strand, "Taraxippos" },
-	};
+	protected override WeaponElementFlags PossibleWeaponElements
+		=> WeaponElementFlags.All;
 	
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
@@ -30,7 +23,7 @@ internal class ScoutRifleCard : LegendaryWeaponCard, WeaponCard.IPierces, IRegis
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "ScoutRifle"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "ScoutRifle", "BaseName"]).Localize,
 		});
 		
 		PrecisionCardTrait.SetPrecision(entry.UniqueName, 1);

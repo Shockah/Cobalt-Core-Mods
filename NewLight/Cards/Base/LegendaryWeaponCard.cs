@@ -27,7 +27,7 @@ internal abstract class LegendaryWeaponCard : WeaponCard, IHasCustomCardTraits, 
 
 	private readonly HashSet<ICardTraitEntry> InnateTraitsSet = [];
 
-	protected abstract Dictionary<WeaponElement, string> ElementWeaponNames { get; }
+	protected abstract WeaponElementFlags PossibleWeaponElements { get; }
 
 	protected override WeaponElement WeaponElement
 		=> MaybeWeaponElement ?? WeaponElement.Kinetic;
@@ -114,7 +114,7 @@ internal abstract class LegendaryWeaponCard : WeaponCard, IHasCustomCardTraits, 
 		if (MG.inst.g.state is not null)
 			state = MG.inst.g.state;
 
-		MaybeWeaponElement = ElementWeaponNames.Keys.Skip(state.rngCardOfferings.NextInt() % ElementWeaponNames.Count).First();
+		MaybeWeaponElement = PossibleWeaponElements.ToPossibleElementList().Random(state.rngCardOfferings);
 		
 		var perks = WeaponPerkConditions
 			.Where(kvp => kvp.Value(this))
@@ -182,7 +182,8 @@ internal abstract class LegendaryWeaponCard : WeaponCard, IHasCustomCardTraits, 
 		if (legendary.MaybeWeaponElement is not { } element)
 			return;
 
-		__result = legendary.ElementWeaponNames[element];
+		var weaponTypeLocalizationKey = __instance.GetType().Name[..^4];
+		__result = ModEntry.Instance.Localizations.Localize(["Card", "Weapon", "Legendary", weaponTypeLocalizationKey, "ElementName", element.ToString()]);
 	}
 
 	internal override Spr OverrideCardFrame(DeckConfiguration.CardFrameOverrideArgs args)

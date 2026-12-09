@@ -8,15 +8,8 @@ namespace Shockah.NewLight;
 
 internal class PulseRifleCard : LegendaryWeaponCard, IRegisterable
 {
-	protected override Dictionary<WeaponElement, string> ElementWeaponNames { get; } = new()
-	{
-		{ WeaponElement.Kinetic, "The Messenger" },
-		{ WeaponElement.Arc, "Horror's Least" },
-		{ WeaponElement.Solar, "Darkest Before" },
-		{ WeaponElement.Void, "Gridskipper" },
-		{ WeaponElement.Stasis, "Syncopation -53" },
-		{ WeaponElement.Strand, "Relentless" },
-	};
+	protected override WeaponElementFlags PossibleWeaponElements
+		=> WeaponElementFlags.All;
 	
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
@@ -30,7 +23,7 @@ internal class PulseRifleCard : LegendaryWeaponCard, IRegisterable
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "PulseRifle"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "PulseRifle", "BaseName"]).Localize,
 		});
 	}
 

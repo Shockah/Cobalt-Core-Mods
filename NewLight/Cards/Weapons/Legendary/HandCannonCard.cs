@@ -8,15 +8,8 @@ namespace Shockah.NewLight;
 
 internal class HandCannonCard : LegendaryWeaponCard, IRegisterable
 {
-	protected override Dictionary<WeaponElement, string> ElementWeaponNames { get; } = new()
-	{
-		{ WeaponElement.Kinetic, "Fatebringer" },
-		{ WeaponElement.Arc, "Nation of Beasts" },
-		{ WeaponElement.Solar, "Igneous Hammer" },
-		{ WeaponElement.Void, "Bottom Dollar" },
-		{ WeaponElement.Stasis, "Eyasluna" },
-		{ WeaponElement.Strand, "Better Devils" },
-	};
+	protected override WeaponElementFlags PossibleWeaponElements
+		=> WeaponElementFlags.All;
 	
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
@@ -30,7 +23,7 @@ internal class HandCannonCard : LegendaryWeaponCard, IRegisterable
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "HandCannon"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "HandCannon", "BaseName"]).Localize,
 		});
 	}
 
