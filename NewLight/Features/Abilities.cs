@@ -17,128 +17,129 @@ namespace Shockah.NewLight;
 
 internal sealed class Abilities : IRegisterable
 {
-	private sealed class AbilityType
-	{
-		public ISpriteEntry BaseIcon = null!;
-		public readonly Dictionary<int, Spr> Icons = [];
-		public Func<State, Card?, string> TooltipTitleFunction = null!;
-		public Func<State, Card?, int?, string> TooltipDescriptionFunction = null!;
-	}
-	
 	public const string MOVEMENT_ABILITY = "Movement";
 	public const string MELEE_ABILITY = "Melee";
 	public const string UTILITY_ABILITY = "Utility";
 	public const string SUPER_ABILITY = "Super";
+
+	public static readonly Color AbilityColor = new("b66c9a");
 	
 	public static ICardTraitEntry AbilityTrait { get; private set; } = null!;
-	public static ICardTraitEntry CooldownTrait { get; private set; } = null!;
 
-	private static ISpriteEntry BaseCooldownIcon = null!;
-	private static AbilityType GenericAbilityType = null!;
-	private static readonly Dictionary<string, AbilityType> AbilityTypes = [];
-	private static readonly Dictionary<int, Spr> CooldownIcons = [];
+	private static ISpriteEntry AbilityIcon = null!;
+	private static ISpriteEntry CooldownIcon = null!;
+	private static readonly Dictionary<string, ICardTraitEntry> AbilityTypeTraits = [];
 	private static readonly Dictionary<string, string> CardAbilityTypes = [];
 	private static readonly Dictionary<string, Dictionary<Upgrade, int>> CooldownPerUpgrade = [];
 	
 	public static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
-		BaseCooldownIcon = helper.Content.Sprites.RegisterSprite(package.PackageRoot.GetRelativeFile("assets/CardTraits/Cooldown.png"));
-
-		GenericAbilityType = new()
-		{
-			BaseIcon = helper.Content.Sprites.RegisterSprite(package.PackageRoot.GetRelativeFile("assets/CardTraits/Ability.png")),
-			TooltipTitleFunction = (_, _) => ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Generic", "Name"]),
-			TooltipDescriptionFunction = (_, _, cooldown) => cooldown is null
-				? ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Generic", "Description", "WithoutCard"])
-				: ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Generic", "Description", "WithCard"], new { Amount = cooldown.Value }),
-		};
-		AbilityTypes[MOVEMENT_ABILITY] = new()
-		{
-			BaseIcon = helper.Content.Sprites.RegisterSprite(package.PackageRoot.GetRelativeFile("assets/CardTraits/AbilityMovement.png")),
-			TooltipTitleFunction = (_, _) => ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Movement", "Name"]),
-			TooltipDescriptionFunction = (_, _, cooldown) => cooldown is null
-				? ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Movement", "Description", "WithoutCard"])
-				: ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Movement", "Description", "WithCard"], new { Amount = cooldown.Value }),
-		};
-		AbilityTypes[MELEE_ABILITY] = new()
-		{
-			BaseIcon = helper.Content.Sprites.RegisterSprite(package.PackageRoot.GetRelativeFile("assets/CardTraits/AbilityMelee.png")),
-			TooltipTitleFunction = (_, _) => ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Melee", "Name"]),
-			TooltipDescriptionFunction = (_, _, cooldown) => cooldown is null
-				? ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Melee", "Description", "WithoutCard"])
-				: ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Melee", "Description", "WithCard"], new { Amount = cooldown.Value }),
-		};
-		AbilityTypes[UTILITY_ABILITY] = new()
-		{
-			BaseIcon = helper.Content.Sprites.RegisterSprite(package.PackageRoot.GetRelativeFile("assets/CardTraits/AbilityUtility.png")),
-			TooltipTitleFunction = (_, _) => ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Utility", "Name"]),
-			TooltipDescriptionFunction = (_, _, cooldown) => cooldown is null
-				? ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Utility", "Description", "WithoutCard"])
-				: ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Utility", "Description", "WithCard"], new { Amount = cooldown.Value }),
-		};
-		AbilityTypes[SUPER_ABILITY] = new()
-		{
-			BaseIcon = helper.Content.Sprites.RegisterSprite(package.PackageRoot.GetRelativeFile("assets/CardTraits/AbilitySuper.png")),
-			TooltipTitleFunction = (_, _) => ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Super", "Name"]),
-			TooltipDescriptionFunction = (_, _, cooldown) => cooldown is null
-				? ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Super", "Description", "WithoutCard"])
-				: ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Super", "Description", "WithCard"], new { Amount = cooldown.Value }),
-		};
+		AbilityIcon = helper.Content.Sprites.RegisterSprite(package.PackageRoot.GetRelativeFile("assets/CardTraits/Ability.png"));
+		CooldownIcon = helper.Content.Sprites.RegisterSprite(package.PackageRoot.GetRelativeFile("assets/CardTraits/Cooldown.png"));
 		
-		CooldownTrait = helper.Content.Cards.RegisterTrait("Cooldown", new()
-		{
-			Icon = (state, card) =>
-			{
-				var realState = MG.inst.g.state ?? state;
-				return ObtainCooldownIcon(card is null ? 10 : GetCurrentCooldown(realState, realState.route as Combat ?? DB.fakeCombat, card));
-			},
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["CardTrait", "Cooldown", "Name"]).Localize,
-			Tooltips = (state, card) =>
-			{
-				var realState = MG.inst.g.state ?? state;
-				int? cooldown = card is null ? null : GetCurrentCooldown(realState, realState.route as Combat ?? DB.fakeCombat, card);
-				var description = cooldown is null
-					? ModEntry.Instance.Localizations.Localize(["CardTrait", "Cooldown", "Description", "WithoutCard"])
-					: ModEntry.Instance.Localizations.Localize(["CardTrait", "Cooldown", "Description", "WithCard"], new { Amount = cooldown.Value });
-
-				return [
-					new GlossaryTooltip($"cardtrait.{package.Manifest.UniqueName}::Cooldown")
-					{
-						Icon = ObtainCooldownIcon(cooldown ?? 10),
-						TitleColor = Colors.cardtrait,
-						Title = ModEntry.Instance.Localizations.Localize(["CardTrait", "Cooldown", "Name"]),
-						Description = description,
-					}
-				];
-			}
-		});
 		AbilityTrait = helper.Content.Cards.RegisterTrait("Ability", new()
 		{
-			Icon = (state, card) =>
-			{
-				var realState = MG.inst.g.state ?? state;
-				var abilityType = card is null ? null : GetAbilityType(card.Key());
-				return ObtainAbilityIcon(abilityType, card is null ? 10 : GetCooldown(realState, realState.route as Combat ?? DB.fakeCombat, card));
-			},
+			Icon = (_, card) => card is null || GetAbilityType(card.Key()) is null ? AbilityIcon.Sprite : null,
 			Name = ModEntry.Instance.AnyLocalizations.Bind(["CardTrait", "Ability", "Generic", "Name"]).Localize,
 			Tooltips = (state, card) =>
 			{
 				var realState = MG.inst.g.state ?? state;
 				int? cooldown = card is null ? null : GetCooldown(realState, realState.route as Combat ?? DB.fakeCombat, card);
-				var abilityType = card is null ? null : GetAbilityType(card.Key());
-				var abilityTypeData = abilityType is null ? GenericAbilityType : AbilityTypes.GetValueOrDefault(abilityType, GenericAbilityType);
+				int? currentCooldown = card is null ? null : GetCurrentCooldown(realState, realState.route as Combat ?? DB.fakeCombat, card);
 
-				return [
+				List<Tooltip> tooltips = [
 					new GlossaryTooltip($"cardtrait.{package.Manifest.UniqueName}::Ability")
 					{
-						Icon = ObtainAbilityIcon(abilityType, cooldown ?? 10),
+						Icon = AbilityIcon.Sprite,
 						TitleColor = Colors.cardtrait,
-						Title = abilityTypeData.TooltipTitleFunction(state, card),
-						Description = abilityTypeData.TooltipDescriptionFunction(state, card, cooldown),
+						Title = ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Name"]),
+						Description = cooldown is null
+							? ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Description", "WithoutCard"])
+							: ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Description", "WithCard"], new { Amount = cooldown.Value }),
 					}
 				];
+
+				if (currentCooldown is not null)
+					tooltips.Add(new GlossaryTooltip($"cardtrait.{package.Manifest.UniqueName}::AbilityCooldown")
+					{
+						Icon = CooldownIcon.Sprite,
+						TitleColor = Colors.cardtrait,
+						Title = ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Cooldown", "Name"], new { Amount = currentCooldown.Value }),
+						Description = ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Cooldown", "Description"]),
+					});
+
+				return tooltips;
 			}
 		});
+
+		{
+			var icon = helper.Content.Sprites.RegisterSprite(package.PackageRoot.GetRelativeFile("assets/CardTraits/AbilityMovement.png"));
+			AbilityTypeTraits[MOVEMENT_ABILITY] = helper.Content.Cards.RegisterTrait("Ability::Movement", new()
+			{
+				Icon = (_, _) => icon.Sprite,
+				Name = ModEntry.Instance.AnyLocalizations.Bind(["CardTrait", "Ability", "Type", "Movement", "Name"]).Localize,
+				Tooltips = (_, _) => [
+					new GlossaryTooltip($"cardtrait.{package.Manifest.UniqueName}::Ability::Movement")
+					{
+						Icon = icon.Sprite,
+						TitleColor = Colors.cardtrait,
+						Title = ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Type", "Movement", "Name"]),
+						Description = ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Type", "Movement", "Description"]),
+					}
+				],
+			});
+		}
+		{
+			var icon = helper.Content.Sprites.RegisterSprite(package.PackageRoot.GetRelativeFile("assets/CardTraits/AbilityUtility.png"));
+			AbilityTypeTraits[UTILITY_ABILITY] = helper.Content.Cards.RegisterTrait("Ability::Utility", new()
+			{
+				Icon = (_, _) => icon.Sprite,
+				Name = ModEntry.Instance.AnyLocalizations.Bind(["CardTrait", "Ability", "Type", "Utility", "Name"]).Localize,
+				Tooltips = (_, _) => [
+					new GlossaryTooltip($"cardtrait.{package.Manifest.UniqueName}::Ability::Utility")
+					{
+						Icon = icon.Sprite,
+						TitleColor = Colors.cardtrait,
+						Title = ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Type", "Utility", "Name"]),
+						Description = ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Type", "Utility", "Description"]),
+					}
+				],
+			});
+		}
+		{
+			var icon = helper.Content.Sprites.RegisterSprite(package.PackageRoot.GetRelativeFile("assets/CardTraits/AbilityMelee.png"));
+			AbilityTypeTraits[MELEE_ABILITY] = helper.Content.Cards.RegisterTrait("Ability::Melee", new()
+			{
+				Icon = (_, _) => icon.Sprite,
+				Name = ModEntry.Instance.AnyLocalizations.Bind(["CardTrait", "Ability", "Type", "Melee", "Name"]).Localize,
+				Tooltips = (_, _) => [
+					new GlossaryTooltip($"cardtrait.{package.Manifest.UniqueName}::Ability::Melee")
+					{
+						Icon = icon.Sprite,
+						TitleColor = Colors.cardtrait,
+						Title = ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Type", "Melee", "Name"]),
+						Description = ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Type", "Melee", "Description"]),
+					}
+				],
+			});
+		}
+		{
+			var icon = helper.Content.Sprites.RegisterSprite(package.PackageRoot.GetRelativeFile("assets/CardTraits/AbilitySuper.png"));
+			AbilityTypeTraits[SUPER_ABILITY] = helper.Content.Cards.RegisterTrait("Ability::Super", new()
+			{
+				Icon = (_, _) => icon.Sprite,
+				Name = ModEntry.Instance.AnyLocalizations.Bind(["CardTrait", "Ability", "Type", "Super", "Name"]).Localize,
+				Tooltips = (_, _) => [
+					new GlossaryTooltip($"cardtrait.{package.Manifest.UniqueName}::Ability::Super")
+					{
+						Icon = icon.Sprite,
+						TitleColor = Colors.cardtrait,
+						Title = ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Type", "Super", "Name"]),
+						Description = ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "Type", "Super", "Description"]),
+					}
+				],
+			});
+		}
 
 		helper.Content.Cards.OnGetDynamicInnateCardTraitOverrides += (_, args) =>
 		{
@@ -149,13 +150,8 @@ internal sealed class Abilities : IRegisterable
 				return;
 
 			args.SetOverride(AbilityTrait, true);
-
-			if (!combat.Abilities.Contains(args.Card))
-				return;
-			if (GetCurrentCooldown(state, combat, args.Card) <= 0)
-				return;
-
-			args.SetOverride(CooldownTrait, true);
+			if (GetAbilityType(args.Card.Key()) is { } abilityType && AbilityTypeTraits.TryGetValue(abilityType, out var abilityTypeTrait))
+				args.SetOverride(abilityTypeTrait, true);
 		};
 		
 		helper.Events.RegisterAfterArtifactsHook(nameof(Artifact.OnQueueEmptyDuringPlayerTurn), (State state, Combat combat) =>
@@ -191,6 +187,10 @@ internal sealed class Abilities : IRegisterable
 			}
 		}, 1_000_000);
 		
+		ModEntry.Instance.Harmony.Patch(
+			original: AccessTools.DeclaredMethod(typeof(Card), nameof(Card.Render)),
+			transpiler: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Card_Render_Transpiler))
+		);
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(State), nameof(State.PopulateRun)),
 			prefix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(State_PopulateRun_Prefix))
@@ -286,53 +286,95 @@ internal sealed class Abilities : IRegisterable
 		if (!state.EnumerateAllArtifacts().Any(a => a is OrbsOfPowerArtifact))
 			state.GetCurrentQueue().Queue(new AAddArtifact { artifact = new OrbsOfPowerArtifact() });
 	}
-
-	private static Spr ObtainAbilityIcon(string? abilityType, int amount)
+	
+	[SuppressMessage("ReSharper", "PossibleMultipleEnumeration")]
+	private static IEnumerable<CodeInstruction> Card_Render_Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase originalMethod)
 	{
-		var abilityTypeData = abilityType is null ? GenericAbilityType : AbilityTypes.GetValueOrDefault(abilityType, GenericAbilityType);
-		
-		amount = Math.Clamp(amount, 0, 10);
-		if (abilityTypeData.Icons.TryGetValue(amount, out var icon))
-			return icon;
-
-		icon = ModEntry.Instance.Helper.Content.Sprites.RegisterSprite($"Ability::{(abilityTypeData == GenericAbilityType ? "Generic" : abilityType)}::Amount{amount}", () =>
+		try
 		{
-			var baseIcon = SpriteLoader.Get(abilityTypeData.BaseIcon.Sprite)!;
-			return TextureUtils.CreateTexture(new(baseIcon.Width, baseIcon.Height)
-			{
-				Actions = _ =>
-				{
-					Draw.Sprite(baseIcon, 0, 0);
-					CardTraitAmountRenderingStyle.Dots.DrawCardTraitAmount(new(0, 0, baseIcon.Width, baseIcon.Height), amount);
-				},
-			});
-		}).Sprite;
-
-		abilityTypeData.Icons[amount] = icon;
-		return icon;
+			return new SequenceBlockMatcher<CodeInstruction>(instructions)
+				.Find([
+					ILMatches.Ldloc<Vec>(originalMethod).GetLocalIndex(out var positionLocalIndex),
+					ILMatches.Ldarg(0),
+					ILMatches.Ldarg(1),
+					ILMatches.Call(nameof(Card.GetShakeOffset)),
+					ILMatches.Call("op_Addition"),
+					ILMatches.Stloc<Vec>(originalMethod),
+				])
+				.Find([
+					ILMatches.Ldarg(0),
+					ILMatches.Isinst<YellowCardTrash>(),
+					ILMatches.Brtrue.GetBranchTarget(out var pastCostRenderingLabel),
+				])
+				.PointerMatcher(pastCostRenderingLabel)
+				.ExtractLabels(out var labels)
+				.Insert(SequenceMatcherPastBoundsDirection.Before, SequenceMatcherInsertionResultingBounds.IncludingInsertion, [
+					new CodeInstruction(OpCodes.Ldarg_0).WithLabels(labels),
+					new CodeInstruction(OpCodes.Ldarg_1),
+					new CodeInstruction(OpCodes.Ldarg_3),
+					new CodeInstruction(OpCodes.Ldloc, positionLocalIndex.Value),
+					new CodeInstruction(OpCodes.Call, AccessTools.DeclaredMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Card_Render_Transpiler_RenderCooldown))),
+				])
+				.AllElements();
+		}
+		catch (Exception ex)
+		{
+			ModEntry.Instance.Logger.LogError("Could not patch method {DeclaringType}::{Method} - {Mod} probably won't work.\nReason: {Exception}", originalMethod.DeclaringType, originalMethod, ModEntry.Instance.Package.Manifest.GetDisplayName(@long: false), ex);
+			return instructions;
+		}
 	}
 
-	private static Spr ObtainCooldownIcon(int amount)
+	private static void Card_Render_Transpiler_RenderCooldown(Card card, G g, State? fakeState, Vec position)
 	{
-		amount = Math.Clamp(amount, 0, 10);
-		if (CooldownIcons.TryGetValue(amount, out var icon))
-			return icon;
+		const int pipWidth = 2;
+		const int pipHeight = 3;
+		const int separatorWidth = 1;
+		const int borderWidth = 1;
+		
+		var state = MG.inst.g.state ?? fakeState ?? g.state;
+		var maxCooldown = GetCooldown(state, (state.route as Combat) ?? DB.fakeCombat, card);
+		if (maxCooldown <= 0)
+			return;
+		var currentCooldown = GetCurrentCooldown(state, (state.route as Combat) ?? DB.fakeCombat, card);
+		if (currentCooldown == maxCooldown)
+			currentCooldown = 0;
 
-		icon = ModEntry.Instance.Helper.Content.Sprites.RegisterSprite($"Cooldown{amount}", () =>
+		var fullBarWidth = pipWidth * maxCooldown + (maxCooldown - 1) * separatorWidth + borderWidth * 2;
+		var fullBarRect = new Rect(
+			position.x + 57 - fullBarWidth,
+			position.y + 16,
+			fullBarWidth,
+			pipHeight + borderWidth * 2
+		);
+		
+		Draw.Rect(fullBarRect.x, fullBarRect.y, fullBarRect.w, fullBarRect.h, Colors.black);
+		for (var i = 0; i < maxCooldown; i++)
 		{
-			var baseIcon = SpriteLoader.Get(BaseCooldownIcon.Sprite)!;
-			return TextureUtils.CreateTexture(new(baseIcon.Width, baseIcon.Height)
+			var pipRect = new Rect(fullBarRect.x2 - borderWidth - pipWidth - i * (pipWidth + separatorWidth), fullBarRect.y + borderWidth, pipWidth, pipHeight);
+			var isPipFilled = IsPipFilled(i, currentCooldown, maxCooldown);
+			Draw.Rect(pipRect.x, pipRect.y, pipRect.w, pipRect.h, GetPipColor(isPipFilled));
+			
+			if (i != 0)
 			{
-				Actions = _ =>
-				{
-					Draw.Sprite(baseIcon, 0, 0);
-					CardTraitAmountRenderingStyle.Dots.DrawCardTraitAmount(new(0, 0, baseIcon.Width, baseIcon.Height), amount);
-				},
-			});
-		}).Sprite;
+				var isPreviousPipFilled = IsPipFilled(i - 1, currentCooldown, maxCooldown);
+				Draw.Rect(pipRect.x2, pipRect.y, separatorWidth, pipRect.h, GetSeparatorColor(isPreviousPipFilled, isPipFilled, i, maxCooldown));
+			}
+		}
+		
+		static bool IsPipFilled(int pipIndex, int currentCooldown, int maxCooldown)
+			=> pipIndex < (maxCooldown - currentCooldown);
 
-		CooldownIcons[amount] = icon;
-		return icon;
+		static Color GetPipColor(bool isPipFilled)
+			=> Color.Lerp(AbilityColor, Colors.black, isPipFilled ? 0 : 0.75);
+
+		static Color GetSeparatorColor(bool previousFilled, bool currentFilled, int pipIndex, int maxCooldown)
+		{
+			if (!previousFilled && !currentFilled)
+				pipIndex = maxCooldown - pipIndex;
+			if (previousFilled != currentFilled || pipIndex % 5 == 0)
+				return Colors.black;
+			return Color.Lerp(AbilityColor, Colors.black, previousFilled ? 0.4 : 0.8);
+		}
 	}
 
 	private static void State_PopulateRun_Prefix(State __instance)
