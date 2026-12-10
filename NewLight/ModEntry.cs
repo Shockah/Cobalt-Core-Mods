@@ -68,6 +68,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(BurstSidearmCard),
 		typeof(CombatBowCard),
 		typeof(FusionRifleCard),
+		typeof(GlaiveCard),
 		typeof(HandCannonCard),
 		typeof(HighImpactSniperRifleCard),
 		typeof(LightweightGrenadeLauncherCard),

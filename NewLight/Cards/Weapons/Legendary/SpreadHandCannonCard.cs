@@ -6,7 +6,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal class SpreadHandCannonCard : LegendaryWeaponCard, IRegisterable
+internal sealed class SpreadHandCannonCard : LegendaryWeaponCard, IRegisterable
 {
 	protected override WeaponElementFlags PossibleWeaponElements
 		=> WeaponElementFlags.Kinetic | WeaponElementFlags.Arc | WeaponElementFlags.Solar | WeaponElementFlags.Void | WeaponElementFlags.Stasis;

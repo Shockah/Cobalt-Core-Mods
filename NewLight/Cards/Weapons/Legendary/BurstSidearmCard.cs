@@ -6,7 +6,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal class BurstSidearmCard : LegendaryWeaponCard, WeaponCard.IEnergyFree, WeaponCard.IZeroDamageAttacks, IRegisterable
+internal sealed class BurstSidearmCard : LegendaryWeaponCard, WeaponCard.IEnergyFree, WeaponCard.IZeroDamageAttacks, IRegisterable
 {
 	protected override WeaponElementFlags PossibleWeaponElements
 		=> WeaponElementFlags.All;

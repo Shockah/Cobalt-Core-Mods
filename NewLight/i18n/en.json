@@ -108,7 +108,7 @@
 		"Scorch": {
 			"Name": "Scorch",
 			"TooltipTitle": "Scorch ({{Amount}})",
-			"Description": "Gain 1 <c=status>HEAT</c> each turn. Decreases by 1 each turn. If it reaches 3, clear it, lose 1 hull, apply 2 <c=parttrait>SCORCH</c> to adjacent parts."
+			"Description": "Gain 1 <c=status>HEAT</c> each turn. Decreases by 1 each turn. If it reaches 3, clear it, lose 1 hull, and apply 2 <c=parttrait>SCORCH</c> to adjacent parts."
 		},
 		"Severed": {
 			"Name": "Severed",
@@ -536,6 +536,16 @@
 						"Void": "Null Composure",
 						"Stasis": "Deliverance",
 						"Strand": "Scatter Signal"
+					}
+				},
+				"Glaive": {
+					"BaseName": "Glaive",
+					"ElementName": {
+						"Arc": "Nezarec's Whisper",
+						"Solar": "Lubrae's Ruin",
+						"Void": "The Enigma",
+						"Stasis": "Rake Angle",
+						"Strand": "Refusal of the Call"
 					}
 				},
 				"HandCannon": {

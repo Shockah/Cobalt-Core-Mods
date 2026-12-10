@@ -6,7 +6,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal class HandCannonCard : LegendaryWeaponCard, IRegisterable
+internal sealed class HandCannonCard : LegendaryWeaponCard, IRegisterable
 {
 	protected override WeaponElementFlags PossibleWeaponElements
 		=> WeaponElementFlags.All;
