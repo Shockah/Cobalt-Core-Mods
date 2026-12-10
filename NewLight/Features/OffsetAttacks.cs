@@ -100,21 +100,14 @@ internal sealed class OffsetAttacks : IRegisterable
 		if (attackOffset == 0)
 			return;
 		attackOffset = Math.Abs(attackOffset);
-		
-		for (var i = 0; i < __result.Count; i++)
+
+		__result.Add(new GlossaryTooltip($"action.{ModEntry.Instance.Package.Manifest.UniqueName}::Recoil")
 		{
-			if (__result[i] is not TTGlossary { key: "action.attack.name" })
-				continue;
-			
-			__result[i] = new GlossaryTooltip($"action.{ModEntry.Instance.Package.Manifest.UniqueName}::Recoil")
-			{
-				Icon = RecoilIcon.Sprite,
-				TitleColor = Colors.action,
-				Title = ModEntry.Instance.Localizations.Localize(["Action", "Recoil", "Name"]),
-				Description = ModEntry.Instance.Localizations.Localize(["Action", "Recoil", "Description"], new { Range = attackOffset }),
-			};
-			break;
-		}
+			Icon = RecoilIcon.Sprite,
+			TitleColor = Colors.action,
+			Title = ModEntry.Instance.Localizations.Localize(["Action", "Recoil", "Name"]),
+			Description = ModEntry.Instance.Localizations.Localize(["Action", "Recoil", "Description"], new { Range = attackOffset }),
+		});
 	}
 
 	private static bool Card_RenderAction_Prefix(G g, State state, CardAction action, bool dontDraw, int shardAvailable, int stunChargeAvailable, int bubbleJuiceAvailable, ref int __result)

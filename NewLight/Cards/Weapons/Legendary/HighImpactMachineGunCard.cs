@@ -6,7 +6,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal sealed class MachineGunCard : LegendaryWeaponCard, WeaponCard.ISingleHit, WeaponCard.IUsesAmmo.IOnlyOne, WeaponCard.IRepeatable, IRegisterable
+internal sealed class HighImpactMachineGunCard : LegendaryWeaponCard, WeaponCard.ISingleHit, WeaponCard.IUsesAmmo.IOnlyOne, WeaponCard.IRepeatable, IRegisterable
 {
 	protected override WeaponElementFlags PossibleWeaponElements
 		=> WeaponElementFlags.NonKinetic;
@@ -23,7 +23,7 @@ internal sealed class MachineGunCard : LegendaryWeaponCard, WeaponCard.ISingleHi
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "MachineGun", "BaseName"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "HighImpactMachineGun", "BaseName"]).Localize,
 		});
 		
 		Ammo.SetBaseHeavyCost(entry.UniqueName, 1);

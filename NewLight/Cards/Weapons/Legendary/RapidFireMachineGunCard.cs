@@ -6,11 +6,11 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal sealed class RapidFireFusionRifleCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo, WeaponCard.IRepeatable, WeaponCard.ICannotCrit, IRegisterable
+internal sealed class RapidFireMachineGunCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo, WeaponCard.IRepeatable, IRegisterable
 {
 	protected override WeaponElementFlags PossibleWeaponElements
 		=> WeaponElementFlags.NonKinetic;
-	
+
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
 		var entry = helper.Content.Cards.RegisterCard(MethodBase.GetCurrentMethod()!.DeclaringType!.Name, new()
@@ -23,15 +23,15 @@ internal sealed class RapidFireFusionRifleCard : LegendaryWeaponCard, WeaponCard
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "RapidFireFusionRifle", "BaseName"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "RapidFireMachineGun", "BaseName"]).Localize,
 		});
 		
-		Ammo.SetBaseSpecialCost(entry.UniqueName, 2);
+		Ammo.SetBaseHeavyCost(entry.UniqueName, 2);
 		ModEntry.Instance.KokoroApi.Finite.SetBaseFiniteUses(entry.UniqueName, 2);
 	}
 
 	public override CardData GetData(State state)
-		=> base.GetData(state) with { cost = 2, flippable = true };
+		=> base.GetData(state) with { cost = 1 };
 
 	public override IReadOnlySet<ICardTraitEntry> GetInnateTraits(State state)
 	{
@@ -44,6 +44,8 @@ internal sealed class RapidFireFusionRifleCard : LegendaryWeaponCard, WeaponCard
 
 	public override List<CardAction> GetActions(State s, Combat c)
 		=> [
-			new AAttack { damage = GetDmg(s, 5), VolleyDirection = flipped ? -1 : 1 },
+			new AAttack { damage = GetDmg(s, 2), fast = true },
+			new AAttack { damage = GetDmg(s, 2), fast = true, AttackOffset = 1, IsAttackOffsetRandom = true },
+			new AAttack { damage = GetDmg(s, 1), fast = true, AttackOffset = 2, IsAttackOffsetRandom = true },
 		];
 }

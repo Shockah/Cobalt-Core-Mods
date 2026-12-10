@@ -570,6 +570,16 @@
 						"Strand": "Better Devils"
 					}
 				},
+				"HighImpactMachineGun": {
+					"BaseName": "Hi-Impact Machine Gun",
+					"ElementName": {
+						"Arc": "Terminus Horizon",
+						"Solar": "Fixed Odds",
+						"Void": "Hammerhead",
+						"Stasis": "Chain of Command",
+						"Strand": "Qua Vinctus IV"
+					}
+				},
 				"LightweightGrenadeLauncher": {
 					"BaseName": "Lightweight Launcher",
 					"ElementName": {
@@ -591,22 +601,22 @@
 						"Strand": "Laser Painter"
 					}
 				},
-				"MachineGun": {
-					"BaseName": "Machine Gun",
-					"ElementName": {
-						"Arc": "21% Delirium",
-						"Solar": "Fixed Odds",
-						"Void": "Hammerhead",
-						"Stasis": "Chain of Command",
-						"Strand": "Qua Vinctus IV"
-					}
-				},
 				"MissilePulseRifle": {
 					"BaseName": "Missile Pulse Rifle",
 					"ElementName": {
 						"Arc": "Psi Aeterna IV",
 						"Solar": "Veillantif-D",
 						"Strand": "Mint Retro"
+					}
+				},
+				"RapidFireMachineGun": {
+					"BaseName": "Rapid-Fire Machine Gun",
+					"ElementName": {
+						"Arc": "21% Delirium",
+						"Solar": "Thermal Erosion",
+						"Void": "Retrofit Escapade",
+						"Stasis": "Recurrent Impact",
+						"Strand": "Circular Logic"
 					}
 				},
 				"RocketLauncher": {
