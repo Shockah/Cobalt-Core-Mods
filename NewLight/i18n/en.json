@@ -495,17 +495,6 @@
 						"Strand": "Mykel's Reverence"
 					}
 				},
-				"AdaptiveSniperRifle": {
-					"BaseName": "Adaptive SniperRifle",
-					"ElementName": {
-						"Kinetic": "Alone as a god",
-						"Arc": "Adored",
-						"Solar": "Beloved",
-						"Void": "1000 Yard Stare",
-						"Stasis": "Locus Locutus",
-						"Strand": "ALLEN 05"
-					}
-				},
 				"AggressivePulseRifle": {
 					"BaseName": "Aggressive Pulse Rifle",
 					"ElementName": {
@@ -581,17 +570,6 @@
 						"Strand": "Better Devils"
 					}
 				},
-				"HighImpactSniperRifle": {
-					"BaseName": "Hi-Impact SniperRifle",
-					"ElementName": {
-						"Kinetic": "Succession",
-						"Arc": "Occluded Finality",
-						"Solar": "Last Foray",
-						"Void": "Frozen Orbit",
-						"Stasis": "Critical Anomaly",
-						"Strand": "Volta Bracket"
-					}
-				},
 				"LightweightGrenadeLauncher": {
 					"BaseName": "Lightweight Launcher",
 					"ElementName": {
@@ -661,6 +639,17 @@
 						"Void": "A Sudden Death",
 						"Stasis": "Fractethyst",
 						"Strand": "Until Its Return"
+					}
+				},
+				"SniperRifle": {
+					"BaseName": "Sniper Rifle",
+					"ElementName": {
+						"Kinetic": "Succession",
+						"Arc": "Occluded Finality",
+						"Solar": "Beloved",
+						"Void": "1000 Yard Stare",
+						"Stasis": "Critical Anomaly",
+						"Strand": "Volta Bracket"
 					}
 				},
 				"SpreadHandCannon": {

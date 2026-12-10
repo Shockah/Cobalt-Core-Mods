@@ -6,7 +6,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal sealed class LinearFusionRifleCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo, IRegisterable
+internal sealed class LinearFusionRifleCard : LegendaryWeaponCard, WeaponCard.ISingleHit, WeaponCard.IUsesAmmo, IRegisterable
 {
 	protected override WeaponElementFlags PossibleWeaponElements
 		=> WeaponElementFlags.NonKinetic;

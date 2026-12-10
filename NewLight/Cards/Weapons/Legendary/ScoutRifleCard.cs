@@ -6,7 +6,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal sealed class ScoutRifleCard : LegendaryWeaponCard, WeaponCard.IPierces, IRegisterable
+internal sealed class ScoutRifleCard : LegendaryWeaponCard, WeaponCard.IPierces, WeaponCard.ISingleHit, IRegisterable
 {
 	protected override WeaponElementFlags PossibleWeaponElements
 		=> WeaponElementFlags.All;

@@ -6,7 +6,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal sealed class GlaiveCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo.IOnlyOne, IRegisterable
+internal sealed class GlaiveCard : LegendaryWeaponCard, WeaponCard.ISingleHit, WeaponCard.IUsesAmmo.IOnlyOne, IRegisterable
 {
 	protected override WeaponElementFlags PossibleWeaponElements
 		=> WeaponElementFlags.NonKinetic;

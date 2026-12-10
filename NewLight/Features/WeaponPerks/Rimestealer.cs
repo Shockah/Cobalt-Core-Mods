@@ -33,7 +33,7 @@ internal sealed class RimestealerWeaponPerk : IRegisterable
 			]
 		});
 
-		LegendaryWeaponCard.WeaponPerkConditions[Trait.UniqueName] = weapon => weapon is not (AdaptiveSniperRifleCard or HighImpactSniperRifleCard or LinearFusionRifleCard);
+		LegendaryWeaponCard.WeaponPerkConditions[Trait.UniqueName] = weapon => weapon is not (WeaponCard.IEnergyExpensive and WeaponCard.ISingleHit);
 		LegendaryWeaponCard.WeaponPerkElementAssignments[Trait.UniqueName] = WeaponElement.Stasis;
 		
 		ModEntry.Instance.Harmony.Patch(

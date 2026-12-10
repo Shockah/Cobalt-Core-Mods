@@ -6,7 +6,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal sealed class HighImpactSniperRifleCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo, IRegisterable
+internal sealed class SniperRifleCard : LegendaryWeaponCard, WeaponCard.IEnergyExpensive, WeaponCard.ISingleHit, WeaponCard.IUsesAmmo, IRegisterable
 {
 	protected override WeaponElementFlags PossibleWeaponElements
 		=> WeaponElementFlags.All;
@@ -23,7 +23,7 @@ internal sealed class HighImpactSniperRifleCard : LegendaryWeaponCard, WeaponCar
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "HighImpactSniperRifle", "BaseName"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "SniperRifle", "BaseName"]).Localize,
 		});
 		
 		Ammo.SetBaseSpecialCost(entry.UniqueName, 2);

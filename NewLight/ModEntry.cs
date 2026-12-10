@@ -63,7 +63,6 @@ internal sealed class ModEntry : SimpleMod
 	private static readonly IEnumerable<Type> LegendaryWeaponTypes = [
 		typeof(AdaptiveGrenadeLauncherCard),
 		typeof(AdaptivePulseRifleCard),
-		typeof(AdaptiveSniperRifleCard),
 		typeof(AdaptiveSidearmCard),
 		typeof(AggressivePulseRifleCard),
 		typeof(AutoRifleCard),
@@ -72,7 +71,6 @@ internal sealed class ModEntry : SimpleMod
 		typeof(FusionRifleCard),
 		typeof(GlaiveCard),
 		typeof(HandCannonCard),
-		typeof(HighImpactSniperRifleCard),
 		typeof(LightweightGrenadeLauncherCard),
 		typeof(LinearFusionRifleCard),
 		typeof(MachineGunCard),
@@ -80,6 +78,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(RocketLauncherCard),
 		typeof(ScoutRifleCard),
 		typeof(ShotgunCard),
+		typeof(SniperRifleCard),
 		typeof(SpreadHandCannonCard),
 		typeof(SubmachineGunCard),
 		typeof(SwordCard),

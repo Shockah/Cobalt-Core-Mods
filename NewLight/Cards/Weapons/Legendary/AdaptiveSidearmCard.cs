@@ -6,7 +6,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal sealed class AdaptiveSidearmCard : LegendaryWeaponCard, WeaponCard.IEnergyFree, IRegisterable
+internal sealed class AdaptiveSidearmCard : LegendaryWeaponCard, WeaponCard.IEnergyFree, WeaponCard.ISingleHit, IRegisterable
 {
 	protected override WeaponElementFlags PossibleWeaponElements
 		=> WeaponElementFlags.All;
