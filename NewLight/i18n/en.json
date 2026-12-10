@@ -642,6 +642,16 @@
 						"Strand": "Until Its Return"
 					}
 				},
+				"SpreadHandCannon": {
+					"BaseName": "Spread Hand Cannon",
+					"ElementName": {
+						"Kinetic": "Aureus Neutralizer",
+						"Arc": "Sarpedon-D",
+						"Solar": "Phoneutria Fera",
+						"Void": "IRONWOOD 03",
+						"Stasis": "Triple Laureate"
+					}
+				},
 				"SubmachineGun": {
 					"BaseName": "Submachine Gun",
 					"ElementName": {
