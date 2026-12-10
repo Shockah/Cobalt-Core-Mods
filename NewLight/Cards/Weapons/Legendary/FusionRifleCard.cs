@@ -6,11 +6,11 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal class AggressiveShotgunCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo.IOnlyOne, IRegisterable
+internal class FusionRifleCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo, WeaponCard.ICannotCrit, IRegisterable
 {
 	protected override WeaponElementFlags PossibleWeaponElements
-		=> WeaponElementFlags.All;
-
+		=> WeaponElementFlags.NonKinetic;
+	
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
 		var entry = helper.Content.Cards.RegisterCard(MethodBase.GetCurrentMethod()!.DeclaringType!.Name, new()
@@ -23,10 +23,10 @@ internal class AggressiveShotgunCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "AggressiveShotgun", "BaseName"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "FusionRifle", "BaseName"]).Localize,
 		});
 		
-		Ammo.SetBaseSpecialCost(entry.UniqueName, 1);
+		Ammo.SetBaseSpecialCost(entry.UniqueName, 2);
 	}
 
 	public override CardData GetData(State state)
@@ -34,7 +34,6 @@ internal class AggressiveShotgunCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo
 
 	public override List<CardAction> GetActions(State s, Combat c)
 		=> [
-			new AMove { targetPlayer = true, dir = 1 },
-			new AAttack { damage = GetDmg(s, 4), ScatterDirection = 0 },
+			new AAttack { damage = GetDmg(s, 6), VolleyDirection = flipped ? -1 : 1 },
 		];
 }

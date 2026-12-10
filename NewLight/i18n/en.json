@@ -495,17 +495,6 @@
 						"Strand": "ALLEN 05"
 					}
 				},
-				"AggressiveShotgun": {
-					"BaseName": "Aggressive Shotgun",
-					"ElementName": {
-						"Kinetic": "Astral Horizon",
-						"Arc": "Found Verdict",
-						"Solar": "Compass Rose",
-						"Void": "A Sudden Death",
-						"Stasis": "Fractethyst",
-						"Strand": "Supercluster"
-					}
-				},
 				"AutoRifle": {
 					"BaseName": "Auto Rifle",
 					"ElementName": {
@@ -539,6 +528,16 @@
 						"Strand": "Vengeful Whisper"
 					}
 				},
+				"FusionRifle": {
+					"BaseName": "Fusion Rifle",
+					"ElementName": {
+						"Arc": "Loaded Question",
+						"Solar": "Finite Maybe",
+						"Void": "Null Composure",
+						"Stasis": "Deliverance",
+						"Strand": "Scatter Signal"
+					}
+				},
 				"HandCannon": {
 					"BaseName": "Hand Cannon",
 					"ElementName": {
@@ -548,16 +547,6 @@
 						"Void": "Bottom Dollar",
 						"Stasis": "Eyasluna",
 						"Strand": "Better Devils"
-					}
-				},
-				"HighImpactFusionRifle": {
-					"BaseName": "Hi-Impact FusionRifle",
-					"ElementName": {
-						"Arc": "Loaded Question",
-						"Solar": "Finite Maybe",
-						"Void": "Coriolis Force",
-						"Stasis": "Deliverance",
-						"Strand": "Resounding"
 					}
 				},
 				"HighImpactSniperRifle": {
@@ -580,16 +569,6 @@
 						"Void": "Wilderflight",
 						"Stasis": "Lingering Dread",
 						"Strand": "Gizmo Weft"
-					}
-				},
-				"LightweightSword": {
-					"BaseName": "Lightweight Sword",
-					"ElementName": {
-						"Arc": "Goldtusk",
-						"Solar": "Abide the Return",
-						"Void": "Sullen Claw",
-						"Stasis": "Zephyr",
-						"Strand": "Abyssal Edge"
 					}
 				},
 				"LinearFusionRifle": {
@@ -631,27 +610,6 @@
 						"Strand": "Relentless"
 					}
 				},
-				"RapidFireFusionRifle": {
-					"BaseName": "Rapid-Fire FusionRifle",
-					"ElementName": {
-						"Arc": "Iterative Loop",
-						"Solar": "Dream Breaker",
-						"Void": "Null Composure",
-						"Stasis": "Riptide",
-						"Strand": "Scatter Signal"
-					}
-				},
-				"RapidFireShotgun": {
-					"BaseName": "Rapid-Fire Shotgun",
-					"ElementName": {
-						"Kinetic": "Perfect Paradox",
-						"Arc": "The Deicide",
-						"Solar": "Seventh Seraph CQC-12",
-						"Void": "Basso Ostinato",
-						"Stasis": "One Small Step",
-						"Strand": "Until Its Return"
-					}
-				},
 				"RocketLauncher": {
 					"BaseName": "Rocket Launcher",
 					"ElementName": {
@@ -673,6 +631,17 @@
 						"Strand": "Taraxippos"
 					}
 				},
+				"Shotgun": {
+					"BaseName": "Shotgun",
+					"ElementName": {
+						"Kinetic": "Perfect Paradox",
+						"Arc": "Found Verdict",
+						"Solar": "Seventh Seraph CQC-12",
+						"Void": "A Sudden Death",
+						"Stasis": "Fractethyst",
+						"Strand": "Until Its Return"
+					}
+				},
 				"SubmachineGun": {
 					"BaseName": "Submachine Gun",
 					"ElementName": {
@@ -684,6 +653,16 @@
 						"Strand": "The Immortal"
 					}
 				},
+				"Sword": {
+					"BaseName": "Sword",
+					"ElementName": {
+						"Arc": "Night Terror",
+						"Solar": "Abide the Return",
+						"Void": "Falling Guillotine",
+						"Stasis": "Zephyr",
+						"Strand": "Thin Precipice"
+					}
+				},
 				"TraceRifle": {
 					"BaseName": "Trace Rifle",
 					"ElementName": {
@@ -692,16 +671,6 @@
 						"Void": "Hollow Denial",
 						"Stasis": "Action Item",
 						"Strand": "Unsworn"
-					}
-				},
-				"VortexSword": {
-					"BaseName": "Vortex Sword",
-					"ElementName": {
-						"Arc": "Night Terror",
-						"Solar": "False Idols",
-						"Void": "Falling Guillotine",
-						"Stasis": "The Slammer",
-						"Strand": "Thin Precipice"
 					}
 				},
 				"WaveGrenadeLauncher": {

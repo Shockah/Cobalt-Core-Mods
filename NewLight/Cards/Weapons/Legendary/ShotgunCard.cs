@@ -6,11 +6,11 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal class HighImpactFusionRifleCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo, WeaponCard.ICannotCrit, IRegisterable
+internal class ShotgunCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo.IOnlyOne, IRegisterable
 {
 	protected override WeaponElementFlags PossibleWeaponElements
-		=> WeaponElementFlags.NonKinetic;
-	
+		=> WeaponElementFlags.All;
+
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
 		var entry = helper.Content.Cards.RegisterCard(MethodBase.GetCurrentMethod()!.DeclaringType!.Name, new()
@@ -23,10 +23,10 @@ internal class HighImpactFusionRifleCard : LegendaryWeaponCard, WeaponCard.IUses
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "HighImpactFusionRifle", "BaseName"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "Shotgun", "BaseName"]).Localize,
 		});
 		
-		Ammo.SetBaseSpecialCost(entry.UniqueName, 2);
+		Ammo.SetBaseSpecialCost(entry.UniqueName, 1);
 	}
 
 	public override CardData GetData(State state)
@@ -34,6 +34,7 @@ internal class HighImpactFusionRifleCard : LegendaryWeaponCard, WeaponCard.IUses
 
 	public override List<CardAction> GetActions(State s, Combat c)
 		=> [
-			new AAttack { damage = GetDmg(s, 7), VolleyDirection = flipped ? -1 : 1 },
+			new AMove { targetPlayer = true, dir = 1 },
+			new AAttack { damage = GetDmg(s, 4), ScatterDirection = 0 },
 		];
 }
