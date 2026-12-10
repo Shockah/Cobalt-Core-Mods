@@ -473,6 +473,17 @@
 						"Strand": "The Ever-Present"
 					}
 				},
+				"AdaptivePulseRifle": {
+					"BaseName": "Adaptive Pulse Rifle",
+					"ElementName": {
+						"Kinetic": "The Messenger",
+						"Arc": "Horror's Least",
+						"Solar": "Darkest Before",
+						"Void": "Gridskipper",
+						"Stasis": "Syncopation -53",
+						"Strand": "Relentless"
+					}
+				},
 				"AdaptiveSidearm": {
 					"BaseName": "Adaptive Sidearm",
 					"ElementName": {
@@ -493,6 +504,17 @@
 						"Void": "1000 Yard Stare",
 						"Stasis": "Locus Locutus",
 						"Strand": "ALLEN 05"
+					}
+				},
+				"AggressivePulseRifle": {
+					"BaseName": "Aggressive Pulse Rifle",
+					"ElementName": {
+						"Kinetic": "Blast Furnace",
+						"Arc": "Insidious",
+						"Solar": "Right Side of Wrong",
+						"Void": "Veles-X",
+						"Stasis": "Disparity",
+						"Strand": "Belisarius-D"
 					}
 				},
 				"AutoRifle": {
@@ -607,17 +629,6 @@
 						"Arc": "Psi Aeterna IV",
 						"Solar": "Veillantif-D",
 						"Strand": "Mint Retro"
-					}
-				},
-				"PulseRifle": {
-					"BaseName": "Pulse Rifle",
-					"ElementName": {
-						"Kinetic": "The Messenger",
-						"Arc": "Horror's Least",
-						"Solar": "Darkest Before",
-						"Void": "Gridskipper",
-						"Stasis": "Syncopation -53",
-						"Strand": "Relentless"
 					}
 				},
 				"RocketLauncher": {

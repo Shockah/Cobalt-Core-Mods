@@ -23,6 +23,7 @@ internal abstract class WeaponCard : Card, IRegisterable
 	public interface IZeroDamageAttacks;
 	public interface ICannotCrit;
 	public interface IEnergyFree;
+	public interface IEnergyExpensive;
 	public interface IRepeatable;
 	public interface IPierces;
 

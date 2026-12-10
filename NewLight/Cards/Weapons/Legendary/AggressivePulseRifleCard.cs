@@ -6,7 +6,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal sealed class PulseRifleCard : LegendaryWeaponCard, IRegisterable
+internal sealed class AggressivePulseRifleCard : LegendaryWeaponCard, IRegisterable
 {
 	protected override WeaponElementFlags PossibleWeaponElements
 		=> WeaponElementFlags.All;
@@ -23,16 +23,17 @@ internal sealed class PulseRifleCard : LegendaryWeaponCard, IRegisterable
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Weapon.png"), StableSpr.cards_Cannon).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "PulseRifle", "BaseName"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "AggressivePulseRifle", "BaseName"]).Localize,
 		});
 	}
 
 	public override CardData GetData(State state)
-		=> base.GetData(state) with { cost = 2 };
+		=> base.GetData(state) with { cost = 3 };
 
 	public override List<CardAction> GetActions(State s, Combat c)
 		=> [
-			new AAttack { damage = GetDmg(s, 1), fast = true },
+			new AAttack { damage = GetDmg(s, 2), fast = true },
+			new AAttack { damage = GetDmg(s, 2), fast = true, AttackOffset = 1, IsAttackOffsetRandom = true },
 			new AAttack { damage = GetDmg(s, 2), fast = true },
 		];
 }
