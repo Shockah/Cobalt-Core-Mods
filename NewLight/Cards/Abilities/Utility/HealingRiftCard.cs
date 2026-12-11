@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
@@ -90,8 +91,10 @@ internal class HealingRiftCard : GuardianCard, IRegisterable
 
 	private sealed class StatusLogicHook : IKokoroApi.IV2.IStatusLogicApi.IHook
 	{
+		private readonly FrozenSet<Status> StatusesToCallTurnTriggerHooksFor = new[] { Status.Status }.ToFrozenSet();
+		
 		public IReadOnlySet<Status> GetStatusesToCallTurnTriggerHooksFor(IKokoroApi.IV2.IStatusLogicApi.IHook.IGetStatusesToCallTurnTriggerHooksForArgs args)
-			=> new HashSet<Status> { Status.Status };
+			=> StatusesToCallTurnTriggerHooksFor;
 		
 		public bool HandleStatusTurnAutoStep(IKokoroApi.IV2.IStatusLogicApi.IHook.IHandleStatusTurnAutoStepArgs args)
 		{

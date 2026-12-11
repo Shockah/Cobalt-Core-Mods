@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
@@ -626,6 +627,11 @@ internal sealed class Ammo : HookManager<Ammo.IHook>, IRegisterable
 
 	private sealed class StatusLogicHook : IKokoroApi.IV2.IStatusLogicApi.IHook
 	{
+		private readonly FrozenSet<Status> StatusesToCallTurnTriggerHooksFor = new[] { SpecialStatus.Status, HeavyStatus.Status }.ToFrozenSet();
+		
+		public IReadOnlySet<Status> GetStatusesToCallTurnTriggerHooksFor(IKokoroApi.IV2.IStatusLogicApi.IHook.IGetStatusesToCallTurnTriggerHooksForArgs args)
+			=> StatusesToCallTurnTriggerHooksFor;
+		
 		public int ModifyStatusChange(IKokoroApi.IV2.IStatusLogicApi.IHook.IModifyStatusChangeArgs args)
 		{
 			int maxStatus;
@@ -642,8 +648,8 @@ internal sealed class Ammo : HookManager<Ammo.IHook>, IRegisterable
 
 	private sealed class StatusRenderingHook : IKokoroApi.IV2.IStatusRenderingApi.IHook
 	{
-		private readonly AmmoStatusRenderer SpecialStatusInfoRenderer = new();
-		private readonly AmmoStatusRenderer HeavyStatusInfoRenderer = new();
+		private readonly ProgressStatusInfoRenderer SpecialStatusInfoRenderer = new();
+		private readonly ProgressStatusInfoRenderer HeavyStatusInfoRenderer = new();
 
 		public IEnumerable<(Status Status, double Priority)> GetExtraStatusesToShow(IKokoroApi.IV2.IStatusRenderingApi.IHook.IGetExtraStatusesToShowArgs args)
 		{
@@ -658,7 +664,7 @@ internal sealed class Ammo : HookManager<Ammo.IHook>, IRegisterable
 
 		public IKokoroApi.IV2.IStatusRenderingApi.IStatusInfoRenderer? OverrideStatusInfoRenderer(IKokoroApi.IV2.IStatusRenderingApi.IHook.IOverrideStatusInfoRendererArgs args)
 		{
-			AmmoStatusRenderer renderer;
+			ProgressStatusInfoRenderer renderer;
 			int maxStatus, progress, progressThreshold;
 			if (args.Status == SpecialStatus.Status)
 			{
@@ -725,51 +731,6 @@ internal sealed class Ammo : HookManager<Ammo.IHook>, IRegisterable
 				Description = ModEntry.Instance.Localizations.Localize(["Status", localizationKey, "Description"], new { Max = maxStatus }),
 			};
 			return tooltipList;
-		}
-	}
-
-	private sealed class AmmoStatusRenderer : IKokoroApi.IV2.IStatusRenderingApi.IStatusInfoRenderer
-	{
-		public IList<Color> Segments = [];
-		public IList<Color> ProgressSegments = [];
-		
-		public int Render(IKokoroApi.IV2.IStatusRenderingApi.IStatusInfoRenderer.IRenderArgs args)
-		{
-			if (Segments.Count == 0)
-				return -1;
-		
-			const int xOffset = 2;
-			const int segmentWidth = 2;
-			const int horizontalSpacing = 1;
-		
-			var totalWidth = Segments.Count * segmentWidth + (Segments.Count - 1) * horizontalSpacing;
-
-			if (!args.DontRender)
-			{
-				var height = ProgressSegments.Count == 0 ? 5 : 3;
-				for (var i = 0; i < Segments.Count; i++)
-					Draw.Rect(args.Position.x + xOffset + (segmentWidth + horizontalSpacing) * i, args.Position.y, segmentWidth, height, Segments[i]);
-
-				if (ProgressSegments.Count != 0)
-				{
-					var totalProgressWidthWithoutSeparators = totalWidth - ProgressSegments.Count + 1;
-					var spreadProgressWidth = totalProgressWidthWithoutSeparators / ProgressSegments.Count;
-					var longerProgressSegments = totalProgressWidthWithoutSeparators % ProgressSegments.Count;
-
-					var progressSegmentOffset = 0;
-					for (var i = 0; i < ProgressSegments.Count; i++)
-					{
-						var progressSegmentWidth = spreadProgressWidth;
-						if (longerProgressSegments > i)
-							progressSegmentWidth++;
-					
-						Draw.Rect(args.Position.x + xOffset + progressSegmentOffset, args.Position.y + 4, progressSegmentWidth, 1, ProgressSegments[i]);
-						progressSegmentOffset += progressSegmentWidth + 1;
-					}
-				}
-			}
-		
-			return xOffset + totalWidth;
 		}
 	}
 }

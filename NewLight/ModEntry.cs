@@ -137,6 +137,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(AttackOnHitEffects),
 		typeof(BaseStory),
 		typeof(BlastAction),
+		typeof(BoltCharge),
 		typeof(Crits),
 		typeof(CustomPartTraits),
 		typeof(FixedActionTimers),
