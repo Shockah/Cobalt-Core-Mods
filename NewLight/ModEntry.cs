@@ -122,6 +122,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(RimestealerWeaponPerk),
 		typeof(ShootToLootWeaponPerk),
 		typeof(SliceWeaponPerk),
+		typeof(StoppingPowerWeaponPerk),
 		typeof(StrategistWeaponPerk),
 		typeof(SurroundedWeaponPerk),
 		typeof(TearWeaponPerk),

@@ -260,6 +260,10 @@
 				"Name": "Slice",
 				"Description": "If you have played an <c=cardtrait>ability</c> this turn, this card's attacks apply <c=parttrait>SEVERED</c>."
 			},
+			"StoppingPower": {
+				"Name": "Stopping Power",
+				"Description": "Deals 1 more damage if the enemy is below half hull."
+			},
 			"Strategist": {
 				"Name": "Strategist",
 				"Description": "When played, reduces the <c=cardtrait>cooldown</c> of the <c=cardtrait>utility ability</c> by 1."
