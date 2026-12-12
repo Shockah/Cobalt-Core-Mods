@@ -312,7 +312,8 @@
 				"Tooltip": {
 					"Main": "<c=keyword>Abilities ({{Count}}):</c>\n{{List}}",
 					"ListSeparator": "\n",
-					"ListItem": "* <c=card>{{FullName}}</c>"
+					"ListItem": "* <c=card>{{FullName}}</c>",
+					"ListItemUnaffordable": "<c=downside>* {{FullName}}</c>"
 				}
 			}
 		},

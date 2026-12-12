@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using FSPRO;
@@ -46,12 +47,23 @@ internal class AbilitiesCard : Card, IRegisterable, IHasCustomCardTraits
 		=> new HashSet<ICardTraitEntry> { ModEntry.Instance.KokoroApi.Fleeting.Trait };
 
 	public override List<CardAction> GetActions(State s, Combat c)
-		=> WithoutActions ? [] : [
+	{
+		if (WithoutActions)
+			return [];
+
+		if (c.Abilities.Count == 1)
+			return [
+				new TooltipAction(),
+				new BrowseAction { selectedCard = c.Abilities[0] },
+			];
+
+		return [
+			new TooltipAction(),
 			ModEntry.Instance.KokoroApi.CustomCardBrowseSource
 				.ModifyCardSelect(new ACardSelect { browseAction = new BrowseAction() })
 				.SetCustomBrowseSource(new BrowseSource()).AsCardAction,
-			new TooltipAction(),
 		];
+	}
 
 	private static void Card_GetFullDisplayName_Postfix(Card __instance, ref string __result)
 	{
@@ -91,7 +103,14 @@ internal class AbilitiesCard : Card, IRegisterable, IHasCustomCardTraits
 				Count = abilities.Count,
 				List = string.Join(
 					ModEntry.Instance.Localizations.Localize(["Card", "Special", "Abilities", "Tooltip", "ListSeparator"]),
-					abilities.Select(card => card.GetFullDisplayName()).Order().Select(name => ModEntry.Instance.Localizations.Localize(["Card", "Special", "Abilities", "Tooltip", "ListItem"], new { FullName = name }))
+					abilities
+						.Select(card => (Card: card, Name: card.GetFullDisplayName()))
+						.OrderBy(e => e.Name, StringComparer.Ordinal)
+						.Select(e =>
+						{
+							var affordableKey = e.Card.GetCurrentCost(s) <= combat.energy ? "ListItem" : "ListItemUnaffordable";
+							return ModEntry.Instance.Localizations.Localize(["Card", "Special", "Abilities", "Tooltip", affordableKey], new { FullName = e.Name });
+						})
 				),
 			});
 			results.Add(new TTText(tooltipString));

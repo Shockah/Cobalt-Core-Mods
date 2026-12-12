@@ -133,11 +133,7 @@ internal class ThreadedSpikeCard : GuardianCard, IRegisterable
 		}
 
 		public IReadOnlySet<ICardTraitEntry> GetInnateTraits(State state)
-			=> upgrade switch
-			{
-				Upgrade.B => new HashSet<ICardTraitEntry> { ModEntry.Instance.KokoroApi.Heavy.Trait, ModEntry.Instance.KokoroApi.Fleeting.Trait },
-				_ => new HashSet<ICardTraitEntry>()
-			};
+			=> new HashSet<ICardTraitEntry> { ModEntry.Instance.KokoroApi.Heavy.Trait, ModEntry.Instance.KokoroApi.Fleeting.Trait };
 
 		public override List<CardAction> GetActions(State s, Combat c)
 			=> upgrade switch
