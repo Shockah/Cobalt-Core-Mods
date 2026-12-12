@@ -131,6 +131,10 @@
 				"Name": "Cooldown ({{Amount}})",
 				"Description": "Decreases each turn by 1. When any <c=cardtrait>ability cooldown</c> reaches 0, put <c=card>Abilities</c> in your hand."
 			},
+			"UISuitePile": {
+				"Title": "In Ability Pile",
+				"Description": "The card is in the ability pile."
+			},
 			"Type": {
 				"Movement": {
 					"Name": "Movement Ability",

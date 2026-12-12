@@ -203,54 +203,80 @@ internal sealed class Abilities : IRegisterable
 			combat.AbilitiesToKeepReadyOnTurnEnd.Remove(card.uuid);
 		});
 		
+		var declaringType = MethodBase.GetCurrentMethod()!.DeclaringType!;
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(Card), nameof(Card.Render)),
-			transpiler: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Card_Render_Transpiler))
+			transpiler: new HarmonyMethod(declaringType, nameof(Card_Render_Transpiler))
 		);
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(State), nameof(State.PopulateRun)),
-			prefix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(State_PopulateRun_Prefix))
+			prefix: new HarmonyMethod(declaringType, nameof(State_PopulateRun_Prefix))
 		);
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(Combat), nameof(Combat.ReturnCardsToDeck)),
-			prefix: new HarmonyMethod(AccessTools.DeclaredMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Combat_ReturnCardsToDeck_Prefix_AlmostFirst)), priority: Priority.First - 1)
+			prefix: new HarmonyMethod(AccessTools.DeclaredMethod(declaringType, nameof(Combat_ReturnCardsToDeck_Prefix_AlmostFirst)), priority: Priority.First - 1)
 		);
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(State), nameof(State.OnHasCard)),
-			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(State_OnHasCard_Postfix))
+			postfix: new HarmonyMethod(declaringType, nameof(State_OnHasCard_Postfix))
 		);
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(Combat), nameof(Combat.SendCardToDiscard)),
-			postfix: new HarmonyMethod(AccessTools.DeclaredMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Combat_SendCardToDiscard_Postfix_AlmostLast)), priority: Priority.Last + 1)
+			postfix: new HarmonyMethod(AccessTools.DeclaredMethod(declaringType, nameof(Combat_SendCardToDiscard_Postfix_AlmostLast)), priority: Priority.Last + 1)
 		);
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(AEndTurn), nameof(AEndTurn.Begin)),
-			prefix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AEndTurn_Begin_Prefix))
+			prefix: new HarmonyMethod(declaringType, nameof(AEndTurn_Begin_Prefix))
 		);
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(CardBrowse), nameof(CardBrowse.GetMergedDeckForDisplay)),
-			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(CardBrowse_GetMergedDeckForDisplay_Postfix))
+			postfix: new HarmonyMethod(declaringType, nameof(CardBrowse_GetMergedDeckForDisplay_Postfix))
 		);
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(CardReward), nameof(CardReward.GetOffering)),
-			transpiler: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(CardReward_GetOffering_Transpiler))
+			transpiler: new HarmonyMethod(declaringType, nameof(CardReward_GetOffering_Transpiler))
 		);
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(State), nameof(State.FindCardAndDestination)),
-			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(State_FindCardAndDestination_Postfix))
+			postfix: new HarmonyMethod(declaringType, nameof(State_FindCardAndDestination_Postfix))
 		);
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(State), nameof(State.GetCardListForDestination)),
-			prefix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(State_GetCardListForDestination_Prefix))
+			prefix: new HarmonyMethod(declaringType, nameof(State_GetCardListForDestination_Prefix))
 		);
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(State), nameof(State.RemoveCardFromWhereverItIs)),
-			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(State_RemoveCardFromWhereverItIs_Postfix))
+			postfix: new HarmonyMethod(declaringType, nameof(State_RemoveCardFromWhereverItIs_Postfix))
 		);
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(State), nameof(State.DebugSafeIdCheck)),
-			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(State_DebugSafeIdCheck_Postfix))
+			postfix: new HarmonyMethod(declaringType, nameof(State_DebugSafeIdCheck_Postfix))
 		);
+
+		helper.Events.OnModLoadPhaseFinished += (_, phase) =>
+		{
+			if (phase != ModLoadPhase.AfterDbInit)
+				return;
+			if (!helper.ModRegistry.LoadedMods.ContainsKey("Shockah.UISuite"))
+				return;
+
+			var cardPileIndicatorWhenBrowsingType = AccessTools.AllAssemblies()
+				.First(a => (a.GetName().Name ?? a.GetName().FullName) == "UISuite")
+				.GetType("Shockah.UISuite.CardPileIndicatorWhenBrowsing")!;
+			
+			ModEntry.Instance.Harmony.Patch(
+				original: AccessTools.DeclaredMethod(cardPileIndicatorWhenBrowsingType, "GetCardCurrentPile"),
+				postfix: new HarmonyMethod(declaringType, nameof(UISuite_CardPileIndicatorWhenBrowsing_GetCardCurrentPile_Postfix))
+			);
+			ModEntry.Instance.Harmony.Patch(
+				original: AccessTools.DeclaredMethod(cardPileIndicatorWhenBrowsingType, "GetCardDestinationIcon"),
+				postfix: new HarmonyMethod(declaringType, nameof(UISuite_CardPileIndicatorWhenBrowsing_GetCardDestinationIcon_Postfix))
+			);
+			ModEntry.Instance.Harmony.Patch(
+				original: AccessTools.DeclaredMethod(cardPileIndicatorWhenBrowsingType, "GetCardDestinationTooltip"),
+				postfix: new HarmonyMethod(declaringType, nameof(UISuite_CardPileIndicatorWhenBrowsing_GetCardDestinationTooltip_Postfix))
+			);
+		};
 	}
 
 	public static void SetAbilityType(string key, string? value)
@@ -559,6 +585,42 @@ internal sealed class Abilities : IRegisterable
 		foreach (var card in combat.Abilities)
 			if (!__instance.allIds.Add(card.uuid))
 				throw new Exception($"Hey! Duplicate card id! {card.uuid}");
+	}
+
+	private static void UISuite_CardPileIndicatorWhenBrowsing_GetCardCurrentPile_Postfix(Combat? combat, Card card, ref CardDestination? __result)
+	{
+		if (__result is not null)
+			return;
+		if (combat is null)
+			return;
+		if (!combat.Abilities.Contains(card))
+			return;
+		__result = AbilitiesCardDestination;
+	}
+
+	private static void UISuite_CardPileIndicatorWhenBrowsing_GetCardDestinationIcon_Postfix(CardDestination? destination, ref Spr? __result)
+	{
+		if (__result is not null)
+			return;
+		if (destination != AbilitiesCardDestination)
+			return;
+		__result = AbilityIcon.Sprite;
+	}
+
+	private static void UISuite_CardPileIndicatorWhenBrowsing_GetCardDestinationTooltip_Postfix(CardDestination? destination, ref Tooltip? __result)
+	{
+		if (__result is not null)
+			return;
+		if (destination != AbilitiesCardDestination)
+			return;
+		
+		__result = new GlossaryTooltip($"{ModEntry.Instance.Package.Manifest.UniqueName}::CurrentPile::AbilityPile")
+		{
+			Icon = AbilityIcon.Sprite,
+			TitleColor = Colors.keyword,
+			Title = ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "UISuitePile", "Title"]),
+			Description = ModEntry.Instance.Localizations.Localize(["CardTrait", "Ability", "UISuitePile", "Description"]),
+		};
 	}
 }
 
