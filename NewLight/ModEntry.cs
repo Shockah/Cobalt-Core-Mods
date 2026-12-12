@@ -26,6 +26,7 @@ internal sealed class ModEntry : SimpleMod
 	];
 	
 	private static readonly IEnumerable<Type> GuardianCardTypes = [
+		typeof(AhamkarasWishCard),
 		typeof(AmmoBrickCard),
 		typeof(ExoticEngramCard),
 		typeof(HowsYourSisterCard),

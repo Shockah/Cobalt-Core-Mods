@@ -53,15 +53,15 @@ internal class AbilitiesCard : Card, IRegisterable, IHasCustomCardTraits
 
 		if (c.Abilities.Count == 1)
 			return [
-				new TooltipAction(),
 				new BrowseAction { selectedCard = c.Abilities[0] },
+				new TooltipAction(),
 			];
 
 		return [
-			new TooltipAction(),
 			ModEntry.Instance.KokoroApi.CustomCardBrowseSource
 				.ModifyCardSelect(new ACardSelect { browseAction = new BrowseAction() })
 				.SetCustomBrowseSource(new BrowseSource()).AsCardAction,
+			new TooltipAction(),
 		];
 	}
 
@@ -121,6 +121,9 @@ internal class AbilitiesCard : Card, IRegisterable, IHasCustomCardTraits
 
 	private sealed class BrowseAction : CardAction
 	{
+		public override string GetCardSelectText(State s)
+			=> ModEntry.Instance.Localizations.Localize(["Card", "Special", "Abilities", "SearchAction", "CardSelectText"]);
+
 		public override void Begin(G g, State s, Combat c)
 		{
 			base.Begin(g, s, c);

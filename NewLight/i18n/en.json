@@ -315,7 +315,8 @@
 				"Description": "Choose an <c=cardtrait>ability</c> with <c=cardtrait>Cooldown 0</c>. Put it in hand.",
 				"SearchAction": {
 					"Title": "Ability Pile: {{Count}} Cards",
-					"Description": "Choose a card from your <c=keyword>ability pile</c>."
+					"Description": "Choose a card from your <c=keyword>ability pile</c>.",
+					"CardSelectText": "Pick a card. Put it in your hand."
 				},
 				"Tooltip": {
 					"Main": "<c=keyword>Abilities ({{Count}}):</c>\n{{List}}",
@@ -326,6 +327,11 @@
 			}
 		},
 		"Guardian": {
+			"AhamkarasWish": {
+				"Name": "Ahamkara's Wish",
+				"Description": "Exhaust a card in hand. Gain 2 <c=cardtrait>temp fleeting</c> copies of it.",
+				"CardSelectText": "Pick a card in your hand to make 2 <c=cardtrait>temporary fleeting</c> copies of."
+			},
 			"AmmoBrick": {
 				"Name": "Ammo Brick"
 			},
