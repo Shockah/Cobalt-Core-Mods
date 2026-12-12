@@ -343,6 +343,9 @@
 					"B": "Gain 1 of 3 <c=cardtrait>temp</c> <c=ffffff>exotic weapon</c> cards."
 				}
 			},
+			"EyesUpGuardian": {
+				"Name": "Eyes Up, Guardian"
+			},
 			"HowsYourSister": {
 				"Name": "How's Your Sister?"
 			},

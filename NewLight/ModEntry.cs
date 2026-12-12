@@ -29,6 +29,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(AhamkarasWishCard),
 		typeof(AmmoBrickCard),
 		typeof(ExoticEngramCard),
+		typeof(EyesUpGuardianCard),
 		typeof(HowsYourSisterCard),
 		typeof(LegendaryEngramCard),
 		typeof(MakeYourOwnFateCard),
