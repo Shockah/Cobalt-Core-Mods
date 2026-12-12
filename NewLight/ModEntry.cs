@@ -104,6 +104,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(ArmorPiercingRoundsWeaponPerk),
 		typeof(AutoLoadingHolsterWeaponPerk),
 		typeof(BeaconRoundsWeaponPerk),
+		typeof(BewilderingBurstWeaponPerk),
 		typeof(BurningAmbitionWeaponPerk),
 		typeof(ClownCartridgeWeaponPerk),
 		typeof(CompulsiveReloaderWeaponPerk),

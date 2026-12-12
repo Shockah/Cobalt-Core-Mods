@@ -189,6 +189,10 @@
 				"Name": "Beacon Rounds",
 				"Description": "This card's attacks <c=keyword>seek</c> up to 1 space away."
 			},
+			"BewilderingBurst": {
+				"Name": "Bewildering Burst",
+				"Description": "Discarding this card or ending the turn with it in hand <c=keyword>primes</c> this perk for the next time it's played. When <c=keyword>primed</c>, attacks <c=action>stun</c>."
+			},
 			"BurningAmbition": {
 				"Name": "Burning Ambition",
 				"Description": "This card's attacks apply 2 <c=parttrait>SCORCH</c>."
