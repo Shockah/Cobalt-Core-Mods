@@ -1,9 +1,8 @@
-﻿using HarmonyLib;
+﻿using System.Collections.Generic;
+using System.Reflection;
+using HarmonyLib;
 using Newtonsoft.Json;
 using Nickel;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
 
 namespace Shockah.Kokoro;
 
@@ -71,17 +70,35 @@ internal sealed class OnDiscardManager : IKokoroApi.IV2.IWrappedActionsApi.IHook
 		if (s.CharacterIsMissing(meta.deck))
 			return;
 
-		__instance.QueueImmediate(
-			card.GetActionsOverridden(s, __instance)
-				.Where(action => !action.disabled)
-				.OfType<TriggerAction>()
-				.Select(triggerAction => triggerAction.Action)
-				.Select(action =>
-				{
-					action.whoDidThis = meta.deck;
-					return action;
-				})
-		);
+		var actions = new List<CardAction>();
+		foreach (var action in card.GetActionsOverridden(s, __instance))
+		{
+			var currentAction = action;
+			if (currentAction.disabled)
+				continue;
+
+			if (currentAction is AHidden hiddenAction)
+			{
+				currentAction = hiddenAction.Action;
+				if (currentAction.disabled)
+					continue;
+			}
+			if (currentAction is ASpoofed spoofedAction)
+			{
+				currentAction = spoofedAction.RealAction;
+				if (currentAction.disabled)
+					continue;
+			}
+
+			if (currentAction is not TriggerAction triggerAction)
+				continue;
+			
+			currentAction = triggerAction.Action;
+			currentAction.whoDidThis = meta.deck;
+			ActionInfoManager.SetSourceCardId(currentAction, card.uuid);
+			actions.Add(currentAction);
+		}
+		__instance.QueueImmediate(actions);
 	}
 
 	private static bool Card_RenderAction_Prefix(G g, State state, CardAction action, bool dontDraw, int shardAvailable, int stunChargeAvailable, int bubbleJuiceAvailable, ref int __result)

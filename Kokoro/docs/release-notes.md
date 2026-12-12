@@ -2,6 +2,10 @@
 
 # Release notes
 
+## Upcoming release
+
+* On Discard/Exhaust/Turn End and Impulsive actions now work correctly while Hidden or Spoofed.
+
 ## 2.17.0
 Released 7 December 2026.
 

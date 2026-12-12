@@ -1,9 +1,9 @@
-﻿using HarmonyLib;
-using Newtonsoft.Json;
-using Nickel;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using HarmonyLib;
+using Newtonsoft.Json;
+using Nickel;
 
 namespace Shockah.Kokoro;
 
@@ -90,28 +90,52 @@ internal sealed class SpontaneousManager : IKokoroApi.IV2.IWrappedActionsApi.IHo
 		=> args.Action is TriggerAction triggerAction ? [triggerAction.Action] : null;
 
 	private static void QueueSpontaneousActions(State state, Combat combat, IEnumerable<Card> cards)
-		=> combat.Queue(
-			cards
-				.Where(card => !state.CharacterIsMissing(card.GetMeta().deck))
-				.Where(card => !ModEntry.Instance.Helper.Content.Cards.IsCardTraitActive(state, card, ImpulsiveTriggeredTrait))
-				.Select(card => (Card: card, Actions: card.GetActionsOverridden(state, combat).Where(action => !action.disabled).OfType<TriggerAction>().Select(triggerAction => triggerAction.Action).ToList()))
-				.Where(e => e.Actions.Count != 0)
-				.Select(e =>
+	{
+		var actions = new List<CardAction>();
+		foreach (var card in cards)
+		{
+			var meta = card.GetMeta();
+			if (state.CharacterIsMissing(meta.deck))
+				continue;
+			if (ModEntry.Instance.Helper.Content.Cards.IsCardTraitActive(state, card, ImpulsiveTriggeredTrait))
+				continue;
+
+			var anyActions = false;
+			foreach (var action in card.GetActionsOverridden(state, combat))
+			{
+				var currentAction = action;
+				if (currentAction.disabled)
+					continue;
+
+				if (currentAction is AHidden hiddenAction)
 				{
-					ModEntry.Instance.Helper.Content.Cards.SetCardTraitOverride(state, e.Card, ImpulsiveTriggeredTrait, true, permanent: false);
-					return e;
-				})
-				.SelectMany(e =>
+					currentAction = hiddenAction.Action;
+					if (currentAction.disabled)
+						continue;
+				}
+				if (currentAction is ASpoofed spoofedAction)
 				{
-					var meta = e.Card.GetMeta();
-					return e.Actions.Select(action =>
-					{
-						action.whoDidThis = meta.deck;
-						ModEntry.Instance.Helper.ModData.SetModData(action, "Impulsive", true);
-						return action;
-					});
-				})
-		);
+					currentAction = spoofedAction.RealAction;
+					if (currentAction.disabled)
+						continue;
+				}
+
+				if (currentAction is not TriggerAction triggerAction)
+					continue;
+			
+				currentAction = triggerAction.Action;
+				currentAction.whoDidThis = meta.deck;
+				ActionInfoManager.SetSourceCardId(currentAction, card.uuid);
+				ModEntry.Instance.Helper.ModData.SetModData(action, "Impulsive", true);
+				actions.Add(currentAction);
+				anyActions = true;
+			}
+			
+			if (anyActions)
+				ModEntry.Instance.Helper.Content.Cards.SetCardTraitOverride(state, card, ImpulsiveTriggeredTrait, true, permanent: false);
+		}
+		combat.Queue(actions);
+	}
 
 	private static void Combat_SendCardToHand_Postfix(Combat __instance, State s, Card card)
 	{

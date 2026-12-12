@@ -1,9 +1,9 @@
-﻿using HarmonyLib;
-using Newtonsoft.Json;
-using Nickel;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using HarmonyLib;
+using Newtonsoft.Json;
+using Nickel;
 
 namespace Shockah.Kokoro;
 
@@ -51,24 +51,43 @@ internal sealed class OnTurnEndManager : IKokoroApi.IV2.IWrappedActionsApi.IHook
 	{
 		if (c.cardActions.Any(a => a is AEndTurn))
 			return;
+		
+		var actions = new List<CardAction>();
+		foreach (var card in c.hand)
+		{
+			var meta = card.GetMeta();
+			if (s.CharacterIsMissing(meta.deck))
+				continue;
+			
+			foreach (var action in card.GetActionsOverridden(s, c))
+			{
+				var currentAction = action;
+				if (currentAction.disabled)
+					continue;
 
-		c.QueueImmediate(
-			c.hand
-				.Where(card => !s.CharacterIsMissing(card.GetMeta().deck))
-				.SelectMany(card =>
+				if (currentAction is AHidden hiddenAction)
 				{
-					var meta = card.GetMeta();
-					return card.GetActionsOverridden(s, c)
-						.Where(action => !action.disabled)
-						.OfType<TriggerAction>()
-						.Select(triggerAction => triggerAction.Action)
-						.Select(action =>
-						{
-							action.whoDidThis = meta.deck;
-							return action;
-						});
-				})
-		);
+					currentAction = hiddenAction.Action;
+					if (currentAction.disabled)
+						continue;
+				}
+				if (currentAction is ASpoofed spoofedAction)
+				{
+					currentAction = spoofedAction.RealAction;
+					if (currentAction.disabled)
+						continue;
+				}
+
+				if (currentAction is not TriggerAction triggerAction)
+					continue;
+			
+				currentAction = triggerAction.Action;
+				currentAction.whoDidThis = meta.deck;
+				ActionInfoManager.SetSourceCardId(currentAction, card.uuid);
+				actions.Add(currentAction);
+			}
+		}
+		c.QueueImmediate(actions);
 	}
 
 	private static bool Card_RenderAction_Prefix(G g, State state, CardAction action, bool dontDraw, int shardAvailable, int stunChargeAvailable, int bubbleJuiceAvailable, ref int __result)
