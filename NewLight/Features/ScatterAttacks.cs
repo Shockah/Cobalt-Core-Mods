@@ -44,10 +44,8 @@ internal sealed class ScatterAttacks : IRegisterable
 			original: AccessTools.DeclaredMethod(typeof(AAttack), nameof(AAttack.GetTooltips)),
 			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AAttack_GetTooltips_Postfix))
 		);
-		ModEntry.Instance.Harmony.Patch(
-			original: AccessTools.DeclaredMethod(typeof(AAttack), nameof(AAttack.Begin)),
-			prefix: new HarmonyMethod(AccessTools.DeclaredMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AAttack_Begin_Prefix_AlmostFirst)), priority: Priority.First - 1)
-		);
+		
+		SplitAttacks.Instance.Register(new SplitAttacksHook(), 0);
 	}
 	
 	private static void AAttack_GetIcon_Postfix(AAttack __instance, ref Icon? __result)
@@ -90,62 +88,55 @@ internal sealed class ScatterAttacks : IRegisterable
 			break;
 		}
 	}
-	
-	private static bool AAttack_Begin_Prefix_AlmostFirst(AAttack __instance, State s, Combat c, bool __runOriginal)
+
+	private sealed class SplitAttacksHook : SplitAttacks.IHook
 	{
-		if (!__runOriginal)
-			return false;
-
-		if (__instance.ScatterDirection is not { } scatterDirection)
-			return true;
-		
-		var ship = __instance.targetPlayer ? c.otherShip : s.ship;
-		if (!__instance.multiCannonVolley && ship.GetPartTypeCount(PType.cannon) > 1)
-			return true;
-		
-		if (scatterDirection == 0)
+		public IEnumerable<AAttack>? SplitAttack(SplitAttacks.IHook.SplitAttackArgs args)
 		{
-			var midAttack = Mutil.DeepCopy(__instance);
-			midAttack.ScatterDirection = null;
-			var leftAttack = Mutil.DeepCopy(midAttack);
-			var rightAttack = Mutil.DeepCopy(midAttack);
-
-			var splitDamage = __instance.damage / 3;
-			var leftoverDamage = __instance.damage % 3;
-
-			midAttack.damage = splitDamage + leftoverDamage;
-			midAttack.FixedTimer = midAttack.timer * 0.5;
+			if (args.Attack.ScatterDirection is not { } scatterDirection)
+				return null;
 			
-			leftAttack.damage = splitDamage;
-			leftAttack.AttackOffset -= 1;
-			leftAttack.FixedTimer = leftAttack.timer * 0.25;
+			if (scatterDirection == 0)
+			{
+				var splitDamage = args.Attack.damage / 3;
+				var leftoverDamage = args.Attack.damage % 3;
+				
+				args.Attack.ScatterDirection = null;
+				var midAttack = args.Attack;
+				var leftAttack = Mutil.DeepCopy(midAttack);
+				var rightAttack = Mutil.DeepCopy(midAttack);
+
+				midAttack.damage = splitDamage + leftoverDamage;
+				midAttack.FixedTimer = midAttack.timer * 0.5;
 			
-			rightAttack.damage = splitDamage;
-			rightAttack.AttackOffset += 1;
-			rightAttack.FixedTimer = rightAttack.timer * 0.25;
-		
-			c.QueueImmediate([leftAttack, rightAttack, midAttack]);
+				leftAttack.damage = splitDamage;
+				leftAttack.AttackOffset -= 1;
+				leftAttack.FixedTimer = leftAttack.timer * 0.25;
+			
+				rightAttack.damage = splitDamage;
+				rightAttack.AttackOffset += 1;
+				rightAttack.FixedTimer = rightAttack.timer * 0.25;
+
+				return [leftAttack, rightAttack];
+			}
+			else
+			{
+				var splitDamage = args.Attack.damage / 2;
+				var leftoverDamage = args.Attack.damage % 2;
+				
+				args.Attack.ScatterDirection = null;
+				var midAttack = args.Attack;
+				var sideAttack = Mutil.DeepCopy(midAttack);
+			
+				midAttack.damage = splitDamage + leftoverDamage;
+				midAttack.FixedTimer = midAttack.timer * 0.75;
+			
+				sideAttack.damage = splitDamage;
+				sideAttack.AttackOffset += Math.Sign(scatterDirection);
+				sideAttack.FixedTimer = sideAttack.timer * 0.25;
+
+				return [sideAttack];
+			}
 		}
-		else
-		{
-			var midAttack = Mutil.DeepCopy(__instance);
-			midAttack.ScatterDirection = null;
-			var sideAttack = Mutil.DeepCopy(midAttack);
-			
-			var splitDamage = __instance.damage / 2;
-			var leftoverDamage = __instance.damage % 2;
-			
-			midAttack.damage = splitDamage + leftoverDamage;
-			midAttack.FixedTimer = midAttack.timer * 0.75;
-			
-			sideAttack.damage = splitDamage;
-			sideAttack.AttackOffset += Math.Sign(scatterDirection);
-			sideAttack.FixedTimer = sideAttack.timer * 0.25;
-		
-			c.QueueImmediate([sideAttack, midAttack]);
-		}
-
-		__instance.timer = 0;
-		return false;
 	}
 }

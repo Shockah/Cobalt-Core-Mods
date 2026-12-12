@@ -41,10 +41,8 @@ internal sealed class VolleyAttacks : IRegisterable
 			original: AccessTools.DeclaredMethod(typeof(AAttack), nameof(AAttack.GetTooltips)),
 			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AAttack_GetTooltips_Postfix))
 		);
-		ModEntry.Instance.Harmony.Patch(
-			original: AccessTools.DeclaredMethod(typeof(AAttack), nameof(AAttack.Begin)),
-			prefix: new HarmonyMethod(AccessTools.DeclaredMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AAttack_Begin_Prefix_AlmostFirst)), priority: Priority.First - 1)
-		);
+		
+		SplitAttacks.Instance.Register(new SplitAttacksHook(), 0);
 	}
 	
 	private static void AAttack_GetIcon_Postfix(AAttack __instance, ref Icon? __result)
@@ -86,39 +84,32 @@ internal sealed class VolleyAttacks : IRegisterable
 			break;
 		}
 	}
-	
-	private static bool AAttack_Begin_Prefix_AlmostFirst(AAttack __instance, State s, Combat c, bool __runOriginal)
+
+	private sealed class SplitAttacksHook : SplitAttacks.IHook
 	{
-		if (!__runOriginal)
-			return false;
+		public IEnumerable<AAttack>? SplitAttack(SplitAttacks.IHook.SplitAttackArgs args)
+		{
+			var volleyDirection = args.Attack.VolleyDirection;
+			if (volleyDirection == 0)
+				return null;
+			
+			var attackCount = Math.Min(Math.Abs(volleyDirection) + 1, args.Attack.damage);
+			var splitDamage = args.Attack.damage / attackCount;
+			var leftoverDamage = args.Attack.damage % attackCount;
+			
+			SetupAttack(args.Attack, 0);
+			return Enumerable.Range(1, attackCount - 1)
+				.Select(i => SetupAttack(Mutil.DeepCopy(args.Attack), i));
 
-		var volleyDirection = __instance.VolleyDirection;
-		if (volleyDirection == 0)
-			return true;
-		
-		var ship = __instance.targetPlayer ? c.otherShip : s.ship;
-		if (!__instance.multiCannonVolley && ship.GetPartTypeCount(PType.cannon) > 1)
-			return true;
-		
-		var attackCount = Math.Min(Math.Abs(volleyDirection) + 1, __instance.damage);
-		var splitDamage = __instance.damage / attackCount;
-		var leftoverDamage = __instance.damage % attackCount;
-		
-		c.QueueImmediate(
-			Enumerable.Range(0, attackCount)
-				.Select(i =>
-				{
-					var attack = Mutil.DeepCopy(__instance);
-					attack.damage = splitDamage + ((attackCount - i - 1) < leftoverDamage ? 1 : 0);
-					attack.AttackOffset += i * Math.Sign(volleyDirection);
-					attack.VolleyDirection = 0;
-					attack.FixedTimer = attack.timer / attackCount;
-					attack.CannotCrit = true;
-					return attack;
-				})
-		);
-
-		__instance.timer = 0;
-		return false;
+			AAttack SetupAttack(AAttack attack, int i)
+			{
+				attack.damage = splitDamage + ((attackCount - i - 1) < leftoverDamage ? 1 : 0);
+				attack.AttackOffset += i * Math.Sign(volleyDirection);
+				attack.VolleyDirection = 0;
+				attack.FixedTimer = attack.timer / attackCount;
+				attack.CannotCrit = true;
+				return attack;
+			}
+		}
 	}
 }
