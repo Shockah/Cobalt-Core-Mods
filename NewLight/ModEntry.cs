@@ -25,7 +25,8 @@ internal sealed class ModEntry : SimpleMod
 		typeof(AbilitiesCard),
 	];
 	
-	private static readonly IEnumerable<Type> GenericCardTypes = [
+	private static readonly IEnumerable<Type> GuardianCardTypes = [
+		typeof(AmmoBrickCard),
 		typeof(ExoticEngramCard),
 		typeof(HowsYourSisterCard),
 		typeof(LegendaryEngramCard),
@@ -174,7 +175,7 @@ internal sealed class ModEntry : SimpleMod
 		.. LegendaryWeaponTypes,
 		.. ExoticWeaponTypes,
 		.. AbilityTypes,
-		.. GenericCardTypes,
+		.. GuardianCardTypes,
 		.. SpecialCardTypes,
 		.. StoryTypes,
 	];

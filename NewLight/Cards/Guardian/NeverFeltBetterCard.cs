@@ -24,7 +24,7 @@ internal class NeverFeltBetterCard : GuardianCard, IRegisterable
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Ability.png"), StableSpr.cards_riggs).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Generic", "NeverFeltBetter", "Name"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Guardian", "NeverFeltBetter", "Name"]).Localize,
 		});
 		
 		Abilities.SetBaseCooldown(entry.UniqueName, Upgrade.B, 1);

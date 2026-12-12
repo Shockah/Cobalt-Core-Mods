@@ -325,7 +325,10 @@
 				}
 			}
 		},
-		"Generic": {
+		"Guardian": {
+			"AmmoBrick": {
+				"Name": "Ammo Brick"
+			},
 			"ExoticEngram": {
 				"Name": "Exotic Engram",
 				"Description": {

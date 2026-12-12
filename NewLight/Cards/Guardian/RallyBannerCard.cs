@@ -22,7 +22,7 @@ internal class RallyBannerCard : GuardianCard, IHasCustomCardTraits, IRegisterab
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Ability.png"), StableSpr.cards_riggs).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Generic", "RallyBanner", "Name"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Guardian", "RallyBanner", "Name"]).Localize,
 		});
 		
 		Abilities.SetBaseCooldown(entry.UniqueName, Upgrade.A, 1);
@@ -30,7 +30,7 @@ internal class RallyBannerCard : GuardianCard, IHasCustomCardTraits, IRegisterab
 
 	public override CardData GetData(State state)
 	{
-		var data = base.GetData(state) with { description = ModEntry.Instance.Localizations.Localize(["Card", "Generic", "RallyBanner", "Description"]) };
+		var data = base.GetData(state) with { description = ModEntry.Instance.Localizations.Localize(["Card", "Guardian", "RallyBanner", "Description"]) };
 		return upgrade switch
 		{
 			Upgrade.B => data with { cost = 3, exhaust = true },

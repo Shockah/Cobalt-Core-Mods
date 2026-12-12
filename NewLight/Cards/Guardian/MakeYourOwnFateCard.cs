@@ -20,13 +20,13 @@ internal class MakeYourOwnFateCard : GuardianCard, IRegisterable
 				upgradesTo = [Upgrade.A, Upgrade.B],
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Ability.png"), StableSpr.cards_riggs).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Generic", "MakeYourOwnFate", "Name"]).Localize,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Guardian", "MakeYourOwnFate", "Name"]).Localize,
 		});
 	}
 
 	public override CardData GetData(State state)
 	{
-		var data = base.GetData(state) with { description = ModEntry.Instance.Localizations.Localize(["Card", "Generic", "MakeYourOwnFate", "Description", upgrade.ToString()]) };
+		var data = base.GetData(state) with { description = ModEntry.Instance.Localizations.Localize(["Card", "Guardian", "MakeYourOwnFate", "Description", upgrade.ToString()]) };
 		return upgrade switch
 		{
 			Upgrade.B => data with { cost = 0, exhaust = true },
