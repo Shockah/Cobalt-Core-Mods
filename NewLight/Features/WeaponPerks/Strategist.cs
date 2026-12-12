@@ -1,6 +1,4 @@
-﻿using System.Linq;
-using FSPRO;
-using Nanoray.PluginManager;
+﻿using Nanoray.PluginManager;
 using Nickel;
 
 namespace Shockah.NewLight;
@@ -35,30 +33,7 @@ internal sealed class StrategistWeaponPerk : IRegisterable
 		{
 			if (!helper.Content.Cards.IsCardTraitActive(state, card, Trait))
 				return;
-			combat.Queue(new Action());
+			combat.Queue(new ReduceAbilityTypeCooldownAction { AbilityType = Abilities.UTILITY_ABILITY });
 		});
-	}
-
-	private sealed class Action : CardAction
-	{
-		public override void Begin(G g, State s, Combat c)
-		{
-			base.Begin(g, s, c);
-
-			var abilitiesToCharge = c.Abilities
-				.Where(card => Abilities.GetAbilityType(card.Key()) == Abilities.UTILITY_ABILITY)
-				.Where(card => Abilities.GetCooldown(s, c, card) > 0)
-				.ToList();
-
-			if (abilitiesToCharge.Count == 0)
-			{
-				timer = 0;
-				return;
-			}
-
-			foreach (var card in abilitiesToCharge)
-				Abilities.SetCurrentCooldown(s, c, card, Abilities.GetCurrentCooldown(s, c, card) - 1);
-			Audio.Play(Event.Status_PowerUp);
-		}
 	}
 }
