@@ -35,6 +35,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(MakeYourOwnFateCard),
 		typeof(NeverFeltBetterCard),
 		typeof(RallyBannerCard),
+		typeof(TheArchitectsCard),
 	];
 	
 	private static readonly IEnumerable<Type> AbilityTypes = [

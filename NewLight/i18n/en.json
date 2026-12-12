@@ -371,6 +371,23 @@
 			"RallyBanner": {
 				"Name": "Rally Banner",
 				"Description": "Refill <c=status>special and heavy ammo</c>. Finish all <c=cardtrait>ability cooldowns</c>."
+			},
+			"TheArchitects": {
+				"Name": "The Architects",
+				"Description": {
+					"None": {
+						"Left": "Move 8 <c=keyword>left</c>. <c=downside>Lose all but 1 hull.</c>",
+						"Right": "Move 8 <c=keyword>right</c>. <c=downside>Lose all but 1 hull.</c>"
+					},
+					"A": {
+						"Left": "Move 8 <c=keyword>left</c>. <c=downside>Lose all but 1 hull.</c>",
+						"Right": "Move 8 <c=keyword>right</c>. <c=downside>Lose all but 1 hull.</c>"
+					},
+					"B": {
+						"Left": "Move 8 <c=keyword>left</c>. <c=downside>Lose all but 1 hull.</c> Gain 3 <c=status>shield</c>.",
+						"Right": "Move 8 <c=keyword>right</c>. <c=downside>Lose all but 1 hull.</c> Gain 3 <c=status>shield</c>."
+					}
+				}
 			}
 		},
 		"Ability": {
