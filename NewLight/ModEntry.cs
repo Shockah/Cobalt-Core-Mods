@@ -146,7 +146,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(NegativeHermesBoots),
 		typeof(OffsetAttacks),
 		typeof(PrecisionCardTrait),
-		typeof(RicochetAction),
+		typeof(RicochetAttacks),
 		typeof(ScatterAttacks),
 		typeof(Scorch),
 		typeof(Severed),

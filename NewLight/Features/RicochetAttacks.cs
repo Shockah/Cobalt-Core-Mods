@@ -12,7 +12,7 @@ using Nickel;
 
 namespace Shockah.NewLight;
 
-public static class RicochetActionExt
+public static class RicochetAttacksExt
 {
 	extension(AAttack attack)
 	{
@@ -24,7 +24,7 @@ public static class RicochetActionExt
 	}
 }
 
-internal sealed class RicochetAction : IRegisterable
+internal sealed class RicochetAttacks : IRegisterable
 {
 	private static AAttack? AttackContext;
 

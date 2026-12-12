@@ -55,9 +55,9 @@ internal sealed class OffsetAttacks : IRegisterable
 	private static void AAttack_GetFromX_Postfix(AAttack __instance, ref int? __result)
 		=> __result += __instance.AttackOffset;
 	
-	private static void AAttack_Begin_Prefix_VeryHigh(AAttack __instance, State s, Combat c, out int? __state)
+	private static void AAttack_Begin_Prefix_VeryHigh(AAttack __instance, State s, Combat c, out (int? Old, int? New) __state)
 	{
-		__state = __instance.fromDroneX;
+		__state = (__instance.fromDroneX, null);
 		var attackOffset = __instance.AttackOffset;
 		if (attackOffset == 0)
 			return;
@@ -78,16 +78,23 @@ internal sealed class OffsetAttacks : IRegisterable
 			return;
 
 		var newFromDroneX = fromDroneX + attackOffset;
+		__state = (__instance.fromDroneX, newFromDroneX);
 		__instance.fromDroneX = newFromDroneX;
 		if (!c.stuff.ContainsKey(newFromDroneX))
-			c.stuff[fromDroneX] = new FakeObject();
+			c.stuff[newFromDroneX] = new FakeObject();
 	}
 
-	private static void AAttack_Begin_Finalizer(AAttack __instance, Combat c, in int? __state)
+	private static void AAttack_Begin_Finalizer(AAttack __instance, Combat c, in (int? Old, int? New) __state)
 	{
-		if (__instance.fromDroneX is { } fromDroneX && c.stuff.GetValueOrDefault(fromDroneX) is FakeObject)
-			c.stuff.Remove(fromDroneX);
-		__instance.fromDroneX = __state;
+		if (__state.New is null)
+			return;
+		if (!c.stuff.TryGetValue(__state.New.Value, out var @object))
+			return;
+		if (@object is not FakeObject)
+			return;
+
+		c.stuff.Remove(__state.New.Value);
+		__instance.fromDroneX = __state.Old;
 	}
 	
 	private static void AAttack_GetTooltips_Postfix(AAttack __instance, ref List<Tooltip> __result)
