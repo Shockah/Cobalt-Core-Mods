@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 
@@ -50,12 +51,6 @@ internal static class WeaponElementExt
 	extension(WeaponElementFlags elements)
 	{
 		public List<WeaponElement> ToPossibleElementList()
-		{
-			var results = new List<WeaponElement>();
-			foreach (var element in Enum.GetValues<WeaponElement>())
-				if ((elements & element.ToFlags()) != 0)
-					results.Add(element);
-			return results;
-		}
+			=> Enum.GetValues<WeaponElement>().Where(element => (elements & element.ToFlags()) != 0).ToList();
 	}
 }

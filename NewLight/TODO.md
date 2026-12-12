@@ -1,1 +1,1 @@
-﻿* [ ] unused abilities brought to the hand via the Abilities card should return to the ability pile ready
+﻿

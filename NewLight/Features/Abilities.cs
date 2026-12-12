@@ -192,6 +192,17 @@ internal sealed class Abilities : IRegisterable
 			}
 		}, 1_000_000);
 		
+		helper.Events.RegisterAfterArtifactsHook(nameof(Artifact.OnPlayerPlayCard), (Card card, State state, Combat combat) =>
+		{
+			if (GetCooldown(state, combat, card) <= 0)
+				return;
+			
+			var abilityPlayOrder = state.AbilityPlayOrder;
+			abilityPlayOrder.Remove(card.uuid);
+			abilityPlayOrder.Add(card.uuid);
+			combat.AbilitiesToKeepReadyOnTurnEnd.Remove(card.uuid);
+		});
+		
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(Card), nameof(Card.Render)),
 			transpiler: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Card_Render_Transpiler))
@@ -211,6 +222,10 @@ internal sealed class Abilities : IRegisterable
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(Combat), nameof(Combat.SendCardToDiscard)),
 			postfix: new HarmonyMethod(AccessTools.DeclaredMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Combat_SendCardToDiscard_Postfix_AlmostLast)), priority: Priority.Last + 1)
+		);
+		ModEntry.Instance.Harmony.Patch(
+			original: AccessTools.DeclaredMethod(typeof(AEndTurn), nameof(AEndTurn.Begin)),
+			prefix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AEndTurn_Begin_Prefix))
 		);
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(CardBrowse), nameof(CardBrowse.GetMergedDeckForDisplay)),
@@ -287,21 +302,6 @@ internal sealed class Abilities : IRegisterable
 	{
 		var cooldown = GetCooldown(state, combat, card);
 		combat.CurrentCooldown[card.uuid] = cooldown - value;
-	}
-
-	public static void HandleRecentAbility(State state, Card card, bool onlyIfNotPresentYet = false)
-	{
-		var abilityPlayOrder = state.AbilityPlayOrder;
-		if (onlyIfNotPresentYet && abilityPlayOrder.Contains(card.uuid))
-			return;
-		if (!ModEntry.Instance.Helper.Content.Cards.IsCardTraitActive(state, card, AbilityTrait))
-			return;
-		
-		abilityPlayOrder.Remove(card.uuid);
-		abilityPlayOrder.Add(card.uuid);
-		
-		if (!state.EnumerateAllArtifacts().Any(a => a is OrbsOfPowerArtifact))
-			state.GetCurrentQueue().Queue(new AAddArtifact { artifact = new OrbsOfPowerArtifact() });
 	}
 	
 	[SuppressMessage("ReSharper", "PossibleMultipleEnumeration")]
@@ -405,7 +405,18 @@ internal sealed class Abilities : IRegisterable
 	}
 
 	private static void State_OnHasCard_Postfix(State __instance, Card card)
-		=> HandleRecentAbility(__instance, card, onlyIfNotPresentYet: true);
+	{
+		var combat = __instance.route as Combat ?? DB.fakeCombat;
+		if (GetCooldown(__instance, combat, card) <= 0)
+			return;
+
+		var abilityPlayOrder = __instance.AbilityPlayOrder;
+		if (!abilityPlayOrder.Contains(card.uuid))
+			abilityPlayOrder.Add(card.uuid);
+		
+		if (!__instance.EnumerateAllArtifacts().Any(a => a is OrbsOfPowerArtifact))
+			__instance.GetCurrentQueue().Queue(new AAddArtifact { artifact = new OrbsOfPowerArtifact() });
+	}
 
 	private static void Combat_SendCardToDiscard_Postfix_AlmostLast(Combat __instance, State s, Card card)
 	{
@@ -416,6 +427,26 @@ internal sealed class Abilities : IRegisterable
 		s.RemoveCardFromWhereverItIs(card.uuid);
 		__instance.Abilities.Add(card);
 		__instance.CurrentCooldown[card.uuid] = 0;
+		__instance.AbilitiesToKeepReadyOnTurnEnd.Remove(card.uuid);
+	}
+
+	private static void AEndTurn_Begin_Prefix(State s, Combat c)
+	{
+		if (c.cardActions.Any(a => a is AEndTurn))
+			return;
+
+		for (var i = c.hand.Count - 1; i >= 0; i--)
+		{
+			var card = c.hand[i];
+			if (GetCooldown(s, c, card) <= 0)
+				continue;
+			if (!c.AbilitiesToKeepReadyOnTurnEnd.Remove(card.uuid))
+				continue;
+			
+			card.ExhaustFX();
+			s.RemoveCardFromWhereverItIs(card.uuid);
+			c.Abilities.Add(card);
+		}
 	}
 
 	private static void CardBrowse_GetMergedDeckForDisplay_Postfix(G g, bool includeTemporaryCards, ref List<Card> __result)
@@ -546,5 +577,8 @@ internal static class AbilitiesExt
 		
 		public Dictionary<int, int> CurrentCooldown
 			=> ModEntry.Instance.Helper.ModData.ObtainModData<Dictionary<int, int>>(combat, "CurrentCooldown");
+		
+		public HashSet<int> AbilitiesToKeepReadyOnTurnEnd
+			=> ModEntry.Instance.Helper.ModData.ObtainModData<HashSet<int>>(combat, "AbilitiesToKeepReadyOnTurnEnd");
 	}
 }
