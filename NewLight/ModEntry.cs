@@ -120,6 +120,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(RampageWeaponPerk),
 		typeof(RepulsorBraceWeaponPerk),
 		typeof(RimestealerWeaponPerk),
+		typeof(RollingStormWeaponPerk),
 		typeof(ShootToLootWeaponPerk),
 		typeof(SliceWeaponPerk),
 		typeof(StoppingPowerWeaponPerk),

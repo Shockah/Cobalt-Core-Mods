@@ -257,6 +257,10 @@
 				"Name": "Rimestealer",
 				"Description": "Gain 1 <c=status>TEMP SHIELD</c> when a <c=midrow>Geode</c> is destroyed with this card."
 			},
+			"RollingStorm": {
+				"Name": "Rolling Storm",
+				"Description": "Once per turn, after hitting the enemy, gain 1 <c=status>BOLT CHARGE</c>."
+			},
 			"ShootToLoot": {
 				"Name": "Shoot to Loot",
 				"Description": "When played, grants 1 <c=status>AMMO</c> for one of your <c=cardtrait>weapons</c>, preferring these in hand."
