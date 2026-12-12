@@ -80,6 +80,11 @@
 				"Name": "Ammo Cost",
 				"Description": "Costs {{Amount}} <c=status>HEAVY AMMO</c> to play. Gain 1 each combat."
 			}
+		},
+		
+		"BoltCharge": {
+			"Name": "Bolt Charge",
+			"Description": "Every 2 non-<c=cardtrait>ability</c> hits landed in a turn grant 1 <c=status>BOLT CHARGE</c>. Gaining <c=status>BOLT CHARGE</c> reduces <c=cardtrait>melee ability cooldown</c> by 1. At 5, landing a hit from an <c=cardtrait>ability</c> deals another 3 damage to the hit part and clears <c=status>BOLT CHARGE</c>."
 		}
 	},
 	"Artifact": {

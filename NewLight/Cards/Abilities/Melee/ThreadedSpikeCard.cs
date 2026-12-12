@@ -93,8 +93,14 @@ internal class ThreadedSpikeCard : GuardianCard, IRegisterable
 
 			if (targetWorldXs.Count <= 0)
 				return;
-			
-			c.QueueImmediate(targetWorldXs.Select(worldX => new Single { WorldX = worldX, Damage = Damage }));
+
+			var sourceCardId = ModEntry.Instance.KokoroApi.ActionInfo.GetSourceCardId(this);
+			c.QueueImmediate(targetWorldXs.Select(worldX =>
+			{
+				var action = new Single { WorldX = worldX, Damage = Damage };
+				ModEntry.Instance.KokoroApi.ActionInfo.SetSourceCardId(action, sourceCardId);
+				return action;
+			}));
 		}
 
 		private sealed class Single : CardAction

@@ -17,6 +17,8 @@ namespace Shockah.NewLight;
 
 internal sealed class Abilities : IRegisterable
 {
+	private const CardDestination AbilitiesCardDestination = (CardDestination)2137001;
+	
 	public const string MOVEMENT_ABILITY = "Movement";
 	public const string MELEE_ABILITY = "Melee";
 	public const string UTILITY_ABILITY = "Utility";
@@ -215,12 +217,24 @@ internal sealed class Abilities : IRegisterable
 			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(CardBrowse_GetMergedDeckForDisplay_Postfix))
 		);
 		ModEntry.Instance.Harmony.Patch(
+			original: AccessTools.DeclaredMethod(typeof(CardReward), nameof(CardReward.GetOffering)),
+			transpiler: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(CardReward_GetOffering_Transpiler))
+		);
+		ModEntry.Instance.Harmony.Patch(
+			original: AccessTools.DeclaredMethod(typeof(State), nameof(State.FindCardAndDestination)),
+			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(State_FindCardAndDestination_Postfix))
+		);
+		ModEntry.Instance.Harmony.Patch(
+			original: AccessTools.DeclaredMethod(typeof(State), nameof(State.GetCardListForDestination)),
+			prefix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(State_GetCardListForDestination_Prefix))
+		);
+		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(State), nameof(State.RemoveCardFromWhereverItIs)),
 			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(State_RemoveCardFromWhereverItIs_Postfix))
 		);
 		ModEntry.Instance.Harmony.Patch(
-			original: AccessTools.DeclaredMethod(typeof(CardReward), nameof(CardReward.GetOffering)),
-			transpiler: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(CardReward_GetOffering_Transpiler))
+			original: AccessTools.DeclaredMethod(typeof(State), nameof(State.DebugSafeIdCheck)),
+			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(State_DebugSafeIdCheck_Postfix))
 		);
 	}
 
@@ -410,21 +424,6 @@ internal sealed class Abilities : IRegisterable
 			return;
 		__result.AddRange(combat.Abilities.Where(card => includeTemporaryCards || CardBrowse.IsNotTemporary(card)));
 	}
-
-	private static void State_RemoveCardFromWhereverItIs_Postfix(State __instance, int uuid)
-	{
-		if (__instance.route is not Combat combat)
-			return;
-		
-		var abilities = combat.Abilities;
-		for (var i = 0; i < abilities.Count; i++)
-		{
-			if (abilities[i].uuid != uuid)
-				continue;
-			abilities.RemoveAt(i);
-			break;
-		}
-	}
 	
 	[SuppressMessage("ReSharper", "PossibleMultipleEnumeration")]
 	private static IEnumerable<CodeInstruction> CardReward_GetOffering_Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase originalMethod)
@@ -477,6 +476,58 @@ internal sealed class Abilities : IRegisterable
 			});
 		
 		return validCards;
+	}
+
+	private static void State_FindCardAndDestination_Postfix(State __instance, int uuid, ref (Card Card, CardDestination Destination, List<Card> Cards)? __result)
+	{
+		if (__result is not null)
+			return;
+		if (__instance.route is not Combat combat)
+			return;
+
+		var abilities = combat.Abilities;
+		foreach (var card in abilities)
+		{
+			if (card.uuid != uuid)
+				continue;
+
+			__result = (card, AbilitiesCardDestination, abilities);
+			return;
+		}
+	}
+
+	private static bool State_GetCardListForDestination_Prefix(Combat combat, CardDestination destination, ref List<Card> __result)
+	{
+		if (destination != AbilitiesCardDestination)
+			return true;
+
+		__result = combat.Abilities;
+		return false;
+	}
+
+	private static void State_RemoveCardFromWhereverItIs_Postfix(State __instance, int uuid)
+	{
+		if (__instance.route is not Combat combat)
+			return;
+		
+		var abilities = combat.Abilities;
+		for (var i = 0; i < abilities.Count; i++)
+		{
+			if (abilities[i].uuid != uuid)
+				continue;
+			abilities.RemoveAt(i);
+			break;
+		}
+	}
+
+	private static void State_DebugSafeIdCheck_Postfix(State __instance)
+	{
+		if (__instance.route is not Combat combat)
+			return;
+		
+		foreach (var card in combat.Abilities)
+			if (!__instance.allIds.Add(card.uuid))
+				throw new Exception($"Hey! Duplicate card id! {card.uuid}");
 	}
 }
 
