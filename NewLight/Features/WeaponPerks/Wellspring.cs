@@ -46,9 +46,8 @@ internal sealed class WellspringWeaponPerk : IRegisterable
 			base.Begin(g, s, c);
 
 			var abilitiesToCharge = c.Abilities
-				.Where(card => Abilities.GetAbilityType(card.Key()) != Abilities.SUPER_ABILITY)
+				.Where(card => Abilities.IsAbility(card) && Abilities.GetAbilityType(card.Key()) != Abilities.SUPER_ABILITY)
 				.Select(card => (Card: card, Cooldown: Abilities.GetCooldown(s, c, card)))
-				.Where(e => e.Cooldown > 0)
 				.OrderByDescending(e => e.Cooldown)
 				.ToList();
 

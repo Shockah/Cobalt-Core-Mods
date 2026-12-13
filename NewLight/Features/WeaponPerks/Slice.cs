@@ -36,7 +36,7 @@ internal sealed class SliceWeaponPerk : IRegisterable
 		
 		helper.Events.RegisterAfterArtifactsHook(nameof(Artifact.OnPlayerPlayCard), (Card card, State state, Combat combat) =>
 		{
-			if (Abilities.GetCooldown(state, combat, card) <= 0)
+			if (!Abilities.IsAbility(card))
 				return;
 			combat.SliceThisTurn = true;
 		});

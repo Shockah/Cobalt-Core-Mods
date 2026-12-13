@@ -33,7 +33,7 @@ internal sealed class PugilistWeaponPerk : IRegisterable
 		{
 			if (!helper.Content.Cards.IsCardTraitActive(state, card, Trait))
 				return;
-			combat.Queue(new ReduceAbilityTypeCooldownAction { AbilityType = Abilities.MELEE_ABILITY });
+			combat.Queue(new ReduceAbilityCooldownsAction { AbilityType = Abilities.MELEE_ABILITY });
 		});
 	}
 }

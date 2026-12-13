@@ -33,7 +33,7 @@ internal sealed class StrategistWeaponPerk : IRegisterable
 		{
 			if (!helper.Content.Cards.IsCardTraitActive(state, card, Trait))
 				return;
-			combat.Queue(new ReduceAbilityTypeCooldownAction { AbilityType = Abilities.UTILITY_ABILITY });
+			combat.Queue(new ReduceAbilityCooldownsAction { AbilityType = Abilities.UTILITY_ABILITY });
 		});
 	}
 }

@@ -75,7 +75,7 @@ internal sealed class BoltCharge : IRegisterable
 			return;
 
 		// is any hit from ability?
-		if (CurrentActionContext is not null && ModEntry.Instance.KokoroApi.ActionInfo.GetSourceCard(s, CurrentActionContext) is { } card && Abilities.GetCooldown(s, c, card) > 0)
+		if (CurrentActionContext is not null && ModEntry.Instance.KokoroApi.ActionInfo.GetSourceCard(s, CurrentActionContext) is { } card && Abilities.IsAbility(card))
 		{
 			if (amount >= DISCHARGE_STACKS_THRESHOLD)
 				c.QueueImmediate([
@@ -118,7 +118,7 @@ internal sealed class BoltCharge : IRegisterable
 		if (s.ship.Get(Status.Status) <= __state)
 			return;
 		
-		c.QueueImmediate(new ReduceAbilityTypeCooldownAction { AbilityType = Abilities.MELEE_ABILITY });
+		c.QueueImmediate(new ReduceAbilityCooldownsAction { AbilityType = Abilities.MELEE_ABILITY });
 	}
 
 	private sealed class StatusLogicHook : IKokoroApi.IV2.IStatusLogicApi.IHook

@@ -148,10 +148,7 @@ internal sealed class Abilities : IRegisterable
 
 		helper.Content.Cards.OnGetDynamicInnateCardTraitOverrides += (_, args) =>
 		{
-			var state = MG.inst.g.state ?? args.State;
-			var combat = state.route as Combat ?? DB.fakeCombat;
-			
-			if (GetCooldown(state, combat, args.Card) <= 0)
+			if (!IsAbility(args.Card))
 				return;
 
 			args.SetOverride(AbilityTrait, true);
@@ -194,7 +191,7 @@ internal sealed class Abilities : IRegisterable
 		
 		helper.Events.RegisterAfterArtifactsHook(nameof(Artifact.OnPlayerPlayCard), (Card card, State state, Combat combat) =>
 		{
-			if (GetCooldown(state, combat, card) <= 0)
+			if (!IsAbility(card))
 				return;
 			
 			var abilityPlayOrder = state.AbilityPlayOrder;
@@ -277,6 +274,18 @@ internal sealed class Abilities : IRegisterable
 				postfix: new HarmonyMethod(declaringType, nameof(UISuite_CardPileIndicatorWhenBrowsing_GetCardDestinationTooltip_Postfix))
 			);
 		};
+	}
+
+	public static bool IsAbility(Card card)
+		=> IsAbility(card.Key(), card.upgrade);
+
+	public static bool IsAbility(string key, Upgrade upgrade)
+	{
+		if (CardAbilityTypes.ContainsKey(key))
+			return true;
+		if (CooldownPerUpgrade.TryGetValue(key, out var perUpgrade) && perUpgrade.GetValueOrDefault(upgrade) > 0)
+			return true;
+		return false;
 	}
 
 	public static void SetAbilityType(string key, string? value)
@@ -432,8 +441,7 @@ internal sealed class Abilities : IRegisterable
 
 	private static void State_OnHasCard_Postfix(State __instance, Card card)
 	{
-		var combat = __instance.route as Combat ?? DB.fakeCombat;
-		if (GetCooldown(__instance, combat, card) <= 0)
+		if (!IsAbility(card))
 			return;
 
 		var abilityPlayOrder = __instance.AbilityPlayOrder;
@@ -446,8 +454,7 @@ internal sealed class Abilities : IRegisterable
 
 	private static void Combat_SendCardToDiscard_Postfix_AlmostLast(Combat __instance, State s, Card card)
 	{
-		var cooldown = GetCooldown(s, __instance, card);
-		if (cooldown <= 0)
+		if (!IsAbility(card))
 			return;
 
 		s.RemoveCardFromWhereverItIs(card.uuid);
@@ -464,7 +471,7 @@ internal sealed class Abilities : IRegisterable
 		for (var i = c.hand.Count - 1; i >= 0; i--)
 		{
 			var card = c.hand[i];
-			if (GetCooldown(s, c, card) <= 0)
+			if (!IsAbility(card))
 				continue;
 			if (!c.AbilitiesToKeepReadyOnTurnEnd.Remove(card.uuid))
 				continue;

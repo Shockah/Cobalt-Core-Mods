@@ -1,7 +1,5 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
-using FSPRO;
 using Nanoray.PluginManager;
 using Nickel;
 using Shockah.Shared;
@@ -52,7 +50,7 @@ internal class TravelersChosenCard : ExoticWeaponCard, IHasCustomCardTraits, IRe
 		{
 			if (!helper.Content.Cards.IsCardTraitActive(state, card, Trait))
 				return;
-			combat.QueueImmediate(new BumpCooldownsAction());
+			combat.QueueImmediate(new ReduceAbilityCooldownsAction());
 		});
 	}
 
@@ -75,26 +73,4 @@ internal class TravelersChosenCard : ExoticWeaponCard, IHasCustomCardTraits, IRe
 		=> [
 			new AAttack { damage = GetDmg(s, 1) },
 		];
-
-	private sealed class BumpCooldownsAction : CardAction
-	{
-		public override void Begin(G g, State s, Combat c)
-		{
-			base.Begin(g, s, c);
-
-			var abilitiesToCharge = c.Abilities
-				.Where(card => Abilities.GetCooldown(s, c, card) > 0)
-				.ToList();
-
-			if (abilitiesToCharge.Count == 0)
-			{
-				timer = 0;
-				return;
-			}
-
-			foreach (var card in abilitiesToCharge)
-				Abilities.SetCurrentCooldown(s, c, card, Abilities.GetCurrentCooldown(s, c, card) - 1);
-			Audio.Play(Event.Status_PowerUp);
-		}
-	}
 }

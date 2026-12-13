@@ -1,7 +1,5 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
-using FSPRO;
 using Nanoray.PluginManager;
 using Nickel;
 using Shockah.Shared;
@@ -47,30 +45,8 @@ internal sealed class RallyBannerCard : GuardianCard, IHasCustomCardTraits, IReg
 
 	public override List<CardAction> GetActions(State s, Combat c)
 		=> [
-			new FinishCooldownsAction(),
+			new ReduceAbilityCooldownsAction { Amount = int.MaxValue },
 			new AStatus { targetPlayer = true, status = Ammo.SpecialStatus.Status, statusAmount = 5 },
 			new AStatus { targetPlayer = true, status = Ammo.HeavyStatus.Status, statusAmount = 5 },
 		];
-
-	private sealed class FinishCooldownsAction : CardAction
-	{
-		public override void Begin(G g, State s, Combat c)
-		{
-			base.Begin(g, s, c);
-
-			var abilitiesToCharge = c.Abilities
-				.Where(card => Abilities.GetCooldown(s, c, card) > 0)
-				.ToList();
-
-			if (abilitiesToCharge.Count == 0)
-			{
-				timer = 0;
-				return;
-			}
-
-			foreach (var card in abilitiesToCharge)
-				Abilities.SetCurrentCooldown(s, c, card, 0);
-			Audio.Play(Event.Status_PowerUp);
-		}
-	}
 }

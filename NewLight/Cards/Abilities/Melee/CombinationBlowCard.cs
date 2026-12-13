@@ -1,7 +1,5 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
-using FSPRO;
 using Nanoray.PluginManager;
 using Nickel;
 using Shockah.Shared;
@@ -48,34 +46,11 @@ internal class CombinationBlowCard : GuardianCard, IHasCustomCardTraits, IRegist
 		{
 			Upgrade.A => [
 				new AAttack { damage = GetDmg(s, 2), stunEnemy = true },
-				new Action(),
+				new ReduceAbilityCooldownsAction { AbilityType = Abilities.UTILITY_ABILITY, Amount = int.MaxValue },
 			],
 			_ => [
 				new AAttack { damage = GetDmg(s, 2) },
-				new Action(),
+				new ReduceAbilityCooldownsAction { AbilityType = Abilities.UTILITY_ABILITY, Amount = int.MaxValue },
 			],
 		};
-	
-	private sealed class Action : CardAction
-	{
-		public override void Begin(G g, State s, Combat c)
-		{
-			base.Begin(g, s, c);
-			
-			var abilitiesToCharge = c.Abilities
-				.Where(card => Abilities.GetAbilityType(card.Key()) == Abilities.UTILITY_ABILITY)
-				.Where(card => Abilities.GetCooldown(s, c, card) > 0)
-				.ToList();
-
-			if (abilitiesToCharge.Count == 0)
-			{
-				timer = 0;
-				return;
-			}
-
-			foreach (var card in abilitiesToCharge)
-				Abilities.SetCurrentCooldown(s, c, card, 0);
-			Audio.Play(Event.Status_PowerUp);
-		}
-	}
 }

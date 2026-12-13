@@ -1,7 +1,5 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
-using FSPRO;
 using Nanoray.PluginManager;
 using Nickel;
 using Shockah.Shared;
@@ -44,38 +42,15 @@ internal class GamblersDodgeCard : GuardianCard, IRegisterable
 		{
 			Upgrade.B => [
 				new AMove { targetPlayer = true, dir = 2 },
-				new Action(),
+				new ReduceAbilityCooldownsAction { AbilityType = Abilities.MELEE_ABILITY, Amount = int.MaxValue },
 			],
 			Upgrade.A => [
 				new AStatus { targetPlayer = true, status = Status.evade, statusAmount = 1 },
-				new Action(),
+				new ReduceAbilityCooldownsAction { AbilityType = Abilities.MELEE_ABILITY, Amount = int.MaxValue },
 			],
 			_ => [
 				new AMove { targetPlayer = true, dir = 1 },
-				new Action(),
+				new ReduceAbilityCooldownsAction { AbilityType = Abilities.MELEE_ABILITY, Amount = int.MaxValue },
 			],
 		};
-	
-	private sealed class Action : CardAction
-	{
-		public override void Begin(G g, State s, Combat c)
-		{
-			base.Begin(g, s, c);
-			
-			var abilitiesToCharge = c.Abilities
-				.Where(card => Abilities.GetAbilityType(card.Key()) == Abilities.MELEE_ABILITY)
-				.Where(card => Abilities.GetCooldown(s, c, card) > 0)
-				.ToList();
-
-			if (abilitiesToCharge.Count == 0)
-			{
-				timer = 0;
-				return;
-			}
-
-			foreach (var card in abilitiesToCharge)
-				Abilities.SetCurrentCooldown(s, c, card, 0);
-			Audio.Play(Event.Status_PowerUp);
-		}
-	}
 }

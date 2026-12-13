@@ -33,7 +33,7 @@ internal sealed class MovingTargetWeaponPerk : IRegisterable
 		{
 			if (!helper.Content.Cards.IsCardTraitActive(state, card, Trait))
 				return;
-			combat.Queue(new ReduceAbilityTypeCooldownAction { AbilityType = Abilities.MOVEMENT_ABILITY });
+			combat.Queue(new ReduceAbilityCooldownsAction { AbilityType = Abilities.MOVEMENT_ABILITY });
 		});
 	}
 }

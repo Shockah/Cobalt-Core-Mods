@@ -3,9 +3,9 @@ using FSPRO;
 
 namespace Shockah.NewLight;
 
-internal sealed class ReduceAbilityTypeCooldownAction : CardAction
+internal sealed class ReduceAbilityCooldownsAction : CardAction
 {
-	public required string AbilityType;
+	public string? AbilityType;
 	public int Amount;
 	
 	public override void Begin(G g, State s, Combat c)
@@ -13,7 +13,7 @@ internal sealed class ReduceAbilityTypeCooldownAction : CardAction
 		base.Begin(g, s, c);
 
 		var abilitiesToCharge = c.Abilities
-			.Where(card => Abilities.GetAbilityType(card.Key()) == AbilityType)
+			.Where(card => AbilityType is null || Abilities.GetAbilityType(card.Key()) == AbilityType)
 			.Where(card => Abilities.GetCooldown(s, c, card) > 0)
 			.ToList();
 
@@ -24,7 +24,12 @@ internal sealed class ReduceAbilityTypeCooldownAction : CardAction
 		}
 
 		foreach (var card in abilitiesToCharge)
-			Abilities.SetCurrentCooldown(s, c, card, Abilities.GetCurrentCooldown(s, c, card) - Amount);
+		{
+			if (Amount == int.MaxValue)
+				Abilities.SetCurrentCooldown(s, c, card, 0);
+			else
+				Abilities.SetCurrentCooldown(s, c, card, Abilities.GetCurrentCooldown(s, c, card) - Amount);
+		}
 		Audio.Play(Event.Status_PowerUp);
 	}
 }
