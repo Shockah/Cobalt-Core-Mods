@@ -229,6 +229,10 @@
 				"Name": "Frenzy",
 				"Description": "Deals 1 more damage if you dealt any damage last turn."
 			},
+			"GutshotStraight": {
+				"Name": "Gutshot Straight",
+				"Description": "Deals 1 more damage, <c=downside>but adds <c=action>Recoil 1</c> to all attacks</c>."
+			},
 			"Headstone": {
 				"Name": "Headstone",
 				"Description": "Once per turn, after hitting a <c=parttrait>weak</c>/<c=parttrait>brittle</c> part, create a <c=midrow>Geode</c> in front of it."

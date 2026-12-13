@@ -116,6 +116,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(EnviousArsenalWeaponPerk),
 		typeof(ExplosivePayloadWeaponPerk),
 		typeof(FrenzyWeaponPerk),
+		typeof(GutshotStraightWeaponPerk),
 		typeof(HeadstoneWeaponPerk),
 		typeof(HealClipWeaponPerk),
 		typeof(HighCaliberRoundsWeaponPerk),
