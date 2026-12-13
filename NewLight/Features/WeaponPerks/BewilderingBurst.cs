@@ -28,7 +28,7 @@ internal sealed class BewilderingBurstWeaponPerk : IRegisterable
 					Title = ModEntry.Instance.Localizations.Localize(["CardTrait", "WeaponPerk", "BewilderingBurst", "Name"]),
 					Description = ModEntry.Instance.Localizations.Localize(["CardTrait", "WeaponPerk", "BewilderingBurst", "Description"]),
 				},
-				.. Jolted.GetTooltips(false),
+				new TTGlossary("action.stun"),
 			]
 		});
 

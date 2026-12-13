@@ -6,7 +6,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal sealed class WaveGrenadeLauncherCard : LegendaryWeaponCard, WeaponCard.IEnergyFree, WeaponCard.IUsesAmmo, WeaponCard.ICannotCrit, IRegisterable
+internal sealed class WaveGrenadeLauncherCard : LegendaryWeaponCard, WeaponCard.IEnergyFree, WeaponCard.IUsesAmmo, WeaponCard.ICannotCrit, WeaponCard.IGrenadeLauncher, IRegisterable
 {
 	protected override WeaponElementFlags PossibleWeaponElements
 		=> WeaponElementFlags.NonKinetic;

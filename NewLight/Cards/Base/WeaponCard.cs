@@ -27,6 +27,7 @@ internal abstract class WeaponCard : Card, IRegisterable
 	public interface IRepeatable;
 	public interface IPierces;
 	public interface ISingleHit;
+	public interface IGrenadeLauncher;
 
 	public interface IUsesAmmo
 	{

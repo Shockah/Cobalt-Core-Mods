@@ -1,8 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Reflection.Emit;
 using HarmonyLib;
+using Microsoft.Extensions.Logging;
 using Nanoray.PluginManager;
+using Nanoray.Shrike;
+using Nanoray.Shrike.Harmony;
 using Nickel;
 
 namespace Shockah.NewLight;
@@ -35,9 +40,51 @@ internal sealed class ExplosivePayloadWeaponPerk : IRegisterable
 		LegendaryWeaponCard.DamageWeaponPerks.Add(Trait.UniqueName);
 		
 		ModEntry.Instance.Harmony.Patch(
+			original: AccessTools.DeclaredMethod(typeof(Card), nameof(Card.GetActualDamage)),
+			transpiler: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Card_GetActualDamage_Transpiler))
+		);
+		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(Card), nameof(Card.GetActionsOverridden)),
 			postfix: new HarmonyMethod(AccessTools.DeclaredMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Card_GetActionsOverridden_Postfix_VeryHigh)), priority: Priority.VeryHigh)
 		);
+	}
+	
+	[SuppressMessage("ReSharper", "PossibleMultipleEnumeration")]
+	private static IEnumerable<CodeInstruction> Card_GetActualDamage_Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase originalMethod)
+	{
+		try
+		{
+			return new SequenceBlockMatcher<CodeInstruction>(instructions)
+				.Find([
+					ILMatches.Ldloc<int>(originalMethod),
+					ILMatches.Ldloc<Ship>(originalMethod),
+					ILMatches.LdcI4(Status.powerdrive),
+					ILMatches.Call(nameof(Ship.Get)),
+					ILMatches.Instruction(OpCodes.Add),
+					ILMatches.Stloc<int>(originalMethod).GetLocalIndex(out var actualDamageLocalIndex),
+				])
+				.Insert(SequenceMatcherPastBoundsDirection.After, SequenceMatcherInsertionResultingBounds.IncludingInsertion, [
+					new CodeInstruction(OpCodes.Ldarg_0),
+					new CodeInstruction(OpCodes.Ldarg_3),
+					new CodeInstruction(OpCodes.Ldloca, actualDamageLocalIndex.Value),
+					new CodeInstruction(OpCodes.Call, AccessTools.DeclaredMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Card_GetActualDamage_Transpiler_ModifyActualDamage))),
+				])
+				.AllElements();
+		}
+		catch (Exception ex)
+		{
+			ModEntry.Instance.Logger.LogError("Could not patch method {DeclaringType}::{Method} - {Mod} probably won't work.\nReason: {Exception}", originalMethod.DeclaringType, originalMethod, ModEntry.Instance.Package.Manifest.GetDisplayName(@long: false), ex);
+			return instructions;
+		}
+	}
+
+	private static void Card_GetActualDamage_Transpiler_ModifyActualDamage(State s, Card? card, ref int actualDamage)
+	{
+		if (card is null)
+			return;
+		if (!ModEntry.Instance.Helper.Content.Cards.IsCardTraitActive(s, card, Trait))
+			return;
+		actualDamage--;
 	}
 
 	private static void Card_GetActionsOverridden_Postfix_VeryHigh(Card __instance, State s, ref List<CardAction> __result)
@@ -52,7 +99,6 @@ internal sealed class ExplosivePayloadWeaponPerk : IRegisterable
 				if (wrappedAction is not AAttack attack)
 					continue;
 				
-				attack.damage = Math.Max(attack.damage - 1, 0);
 				attack.BlastDamage = 1;
 				attack.BlastRange = 1;
 				attack.HideBlastInCardRendering = true;

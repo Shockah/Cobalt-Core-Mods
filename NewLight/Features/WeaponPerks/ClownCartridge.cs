@@ -62,11 +62,8 @@ internal sealed class ClownCartridgeWeaponPerk : IRegisterable
 
 	private static void Card_GetCurrentCost_Postfix(Card __instance, State s, ref int __result)
 	{
-		if (s.route is not Combat combat)
-			return;
-
-		var specialCost = Ammo.GetSpecialCost(s, combat, __instance);
-		var heavyCost = Ammo.GetHeavyCost(s, combat, __instance);
+		var specialCost = Ammo.GetBaseSpecialCost(__instance);
+		var heavyCost = Ammo.GetBaseHeavyCost(__instance);
 		if (specialCost > 1 || heavyCost > 1)
 			return;
 		if (!ModEntry.Instance.Helper.Content.Cards.IsCardTraitActive(s, __instance, Trait))
