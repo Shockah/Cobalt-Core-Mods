@@ -6,7 +6,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal sealed class RapidFireMachineGunCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo, WeaponCard.IRepeatable, IRegisterable
+internal sealed class RapidFireMachineGunCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo, WeaponCard.IRepeatable, WeaponCard.IEnergyHalfFree, IRegisterable
 {
 	protected override WeaponElementFlags PossibleWeaponElements
 		=> WeaponElementFlags.NonKinetic;

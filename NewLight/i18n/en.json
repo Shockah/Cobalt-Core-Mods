@@ -283,7 +283,7 @@
 			},
 			"ShootToLoot": {
 				"Name": "Shoot to Loot",
-				"Description": "When played, grants 1 <c=status>AMMO</c> for one of your <c=cardtrait>weapons</c>, preferring these in hand."
+				"Description": "When played, gain 1 <c=status>AMMO</c> for one of your <c=cardtrait>weapons</c>, preferring these in hand."
 			},
 			"Slice": {
 				"Name": "Slice",
@@ -304,6 +304,10 @@
 			"Tear": {
 				"Name": "Tear",
 				"Description": "Hitting a <c=parttrait>weak</c>/<c=parttrait>brittle</c> part applies <c=parttrait>SEVERED</c> to adjacent parts."
+			},
+			"ThreatDetector": {
+				"Name": "Threat Detector",
+				"Description": "When played, gain 1 <c=status>EVADE</c> if you have none."
 			},
 			"Voltshot": {
 				"Name": "Voltshot",

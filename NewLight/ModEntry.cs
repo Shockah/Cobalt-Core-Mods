@@ -135,6 +135,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(StrategistWeaponPerk),
 		typeof(SurroundedWeaponPerk),
 		typeof(TearWeaponPerk),
+		typeof(ThreatDetectorWeaponPerk),
 		typeof(VoltshotWeaponPerk),
 		typeof(VorpalWeaponWeaponPerk),
 		typeof(WellspringWeaponPerk),
