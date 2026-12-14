@@ -164,6 +164,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(TensionCardTrait),
 		typeof(VolleyAttacks),
 		typeof(WeaponCard),
+		typeof(WeaponPerkCodex),
 		.. WeaponPerkTypes,
 		// last for dependency purposes
 		typeof(LegendaryWeaponCard),

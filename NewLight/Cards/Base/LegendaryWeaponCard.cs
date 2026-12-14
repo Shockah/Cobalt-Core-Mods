@@ -22,8 +22,8 @@ internal abstract class LegendaryWeaponCard : WeaponCard, IHasCustomCardTraits, 
 	private static ICardTraitEntry RandomBaseWeaponPerkTrait = null!;
 	private static ICardTraitEntry RandomUpgradedWeaponPerkTrait = null!;
 
-	[JsonProperty("WeaponElement")] private WeaponElement? MaybeWeaponElement;
-	[JsonProperty] private Dictionary<Upgrade, string> PerkUniqueNames = [];
+	[JsonProperty("WeaponElement")] internal WeaponElement? MaybeWeaponElement;
+	[JsonProperty] internal Dictionary<Upgrade, string>? PerkUniqueNames;
 
 	private readonly HashSet<ICardTraitEntry> InnateTraitsSet = [];
 
@@ -105,7 +105,7 @@ internal abstract class LegendaryWeaponCard : WeaponCard, IHasCustomCardTraits, 
 
 	private void InitializeIfNeeded(State state)
 	{
-		if (MaybeWeaponElement is not null && PerkUniqueNames.Count != 0)
+		if (PerkUniqueNames is not null)
 			return;
 		if (IsDbCard(this))
 			return;
@@ -115,6 +115,7 @@ internal abstract class LegendaryWeaponCard : WeaponCard, IHasCustomCardTraits, 
 			state = MG.inst.g.state;
 
 		MaybeWeaponElement = PossibleWeaponElements.ToPossibleElementList().Random(state.rngCardOfferings);
+		PerkUniqueNames = [];
 		
 		var perks = WeaponPerkConditions
 			.Where(kvp => kvp.Value(this))
@@ -163,6 +164,9 @@ internal abstract class LegendaryWeaponCard : WeaponCard, IHasCustomCardTraits, 
 	{
 		InnateTraitsSet.Clear();
 		InitializeIfNeeded(state);
+
+		if (PerkUniqueNames is null)
+			return InnateTraitsSet;
 
 		InnateTraitsSet.Add((PerkUniqueNames.TryGetValue(Upgrade.None, out var basePerkUniqueName) ? ModEntry.Instance.Helper.Content.Cards.LookupTraitByUniqueName(basePerkUniqueName) : null) ?? RandomBaseWeaponPerkTrait);
 		if (upgrade != Upgrade.None)
