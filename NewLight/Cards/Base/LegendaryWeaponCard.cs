@@ -27,7 +27,7 @@ internal abstract class LegendaryWeaponCard : WeaponCard, IHasCustomCardTraits, 
 
 	private readonly HashSet<ICardTraitEntry> InnateTraitsSet = [];
 
-	protected abstract WeaponElementFlags PossibleWeaponElements { get; }
+	protected internal abstract WeaponElementFlags PossibleWeaponElements { get; }
 
 	protected override WeaponElement WeaponElement
 		=> MaybeWeaponElement ?? WeaponElement.Kinetic;

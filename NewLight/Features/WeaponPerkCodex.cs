@@ -268,7 +268,8 @@ internal sealed class WeaponPerkCodex : IRegisterable
 				for (var j = 0; j < LegendaryWeaponCards.Count; j++)
 				{
 					var card = LegendaryWeaponCards[j];
-					var possible = LegendaryWeaponCard.WeaponPerkConditions.TryGetValue(trait.UniqueName, out var condition) && condition(card);
+					var possible = LegendaryWeaponCard.WeaponPerkConditions.TryGetValue(trait.UniqueName, out var condition) && condition(card)
+					               && (!LegendaryWeaponCard.WeaponPerkElementAssignments.TryGetValue(trait.UniqueName, out var elementAssignment) || card.PossibleWeaponElements.Contains(elementAssignment));
 					var possibilityIcon = possible ? WeaponPerkComboPossibleIcon : WeaponPerkComboImpossibleIcon;
 					Draw.Sprite(possibilityIcon.Sprite, g.mg.PIX_W / 2 - ColumnHeadersTexture.Height / textScale / 2 + j * COLUMN_WIDTH, traitY);
 				}

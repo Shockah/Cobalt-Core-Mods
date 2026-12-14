@@ -8,7 +8,7 @@ namespace Shockah.NewLight;
 
 internal sealed class RocketLauncherCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo.IOverHalf, WeaponCard.ICannotCrit, IRegisterable
 {
-	protected override WeaponElementFlags PossibleWeaponElements
+	protected internal override WeaponElementFlags PossibleWeaponElements
 		=> WeaponElementFlags.NonKinetic;
 	
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)

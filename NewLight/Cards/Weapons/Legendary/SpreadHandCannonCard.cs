@@ -8,7 +8,7 @@ namespace Shockah.NewLight;
 
 internal sealed class SpreadHandCannonCard : LegendaryWeaponCard, IRegisterable
 {
-	protected override WeaponElementFlags PossibleWeaponElements
+	protected internal override WeaponElementFlags PossibleWeaponElements
 		=> WeaponElementFlags.Kinetic | WeaponElementFlags.Arc | WeaponElementFlags.Solar | WeaponElementFlags.Void | WeaponElementFlags.Stasis;
 	
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)

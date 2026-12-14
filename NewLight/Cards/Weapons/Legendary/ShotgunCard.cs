@@ -8,7 +8,7 @@ namespace Shockah.NewLight;
 
 internal sealed class ShotgunCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo.IOnlyOne, IRegisterable
 {
-	protected override WeaponElementFlags PossibleWeaponElements
+	protected internal override WeaponElementFlags PossibleWeaponElements
 		=> WeaponElementFlags.All;
 
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)

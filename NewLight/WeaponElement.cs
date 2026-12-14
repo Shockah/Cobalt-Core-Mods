@@ -52,5 +52,8 @@ internal static class WeaponElementExt
 	{
 		public List<WeaponElement> ToPossibleElementList()
 			=> Enum.GetValues<WeaponElement>().Where(element => (elements & element.ToFlags()) != 0).ToList();
+
+		public bool Contains(WeaponElement element)
+			=> ((int)elements & (1 << (int)element)) != 0;
 	}
 }

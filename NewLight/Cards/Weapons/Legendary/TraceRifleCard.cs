@@ -8,7 +8,7 @@ namespace Shockah.NewLight;
 
 internal sealed class TraceRifleCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo.IOnlyOne, WeaponCard.IRepeatable, WeaponCard.IEnergyFree, WeaponCard.ISingleHit, IRegisterable
 {
-	protected override WeaponElementFlags PossibleWeaponElements
+	protected internal override WeaponElementFlags PossibleWeaponElements
 		=> WeaponElementFlags.NonKinetic;
 
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)

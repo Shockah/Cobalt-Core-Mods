@@ -8,7 +8,7 @@ namespace Shockah.NewLight;
 
 internal sealed class AdaptiveGrenadeLauncherCard : LegendaryWeaponCard, WeaponCard.IRepeatable, WeaponCard.IUsesAmmo, WeaponCard.ICannotCrit, WeaponCard.IGrenadeLauncher, IRegisterable
 {
-	protected override WeaponElementFlags PossibleWeaponElements
+	protected internal override WeaponElementFlags PossibleWeaponElements
 		=> WeaponElementFlags.NonKinetic;
 
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
