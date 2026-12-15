@@ -6,6 +6,7 @@ namespace Shockah.NewLight;
 internal sealed class ReduceAbilityCooldownsAction : CardAction
 {
 	public string? AbilityType;
+	public string? ExcludeAbilityType;
 	public int Amount;
 	
 	public override void Begin(G g, State s, Combat c)
@@ -14,6 +15,7 @@ internal sealed class ReduceAbilityCooldownsAction : CardAction
 
 		var abilitiesToCharge = c.Abilities
 			.Where(card => AbilityType is null || Abilities.GetAbilityType(card.Key()) == AbilityType)
+			.Where(card => ExcludeAbilityType is null || Abilities.GetAbilityType(card.Key()) != ExcludeAbilityType)
 			.Where(card => Abilities.GetCooldown(s, c, card) > 0)
 			.ToList();
 

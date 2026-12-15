@@ -504,9 +504,9 @@
 				"ExtraCard": {
 					"Name": "Reclaim",
 					"Description": {
-						"None": "Decrease the <c=cardtrait>cooldown</c> of <c=card>Threaded Spike</c> by 3.",
-						"A": "Decrease the <c=cardtrait>cooldown</c> of <c=card>Threaded Spike</c> by 5.",
-						"B": "Decrease the <c=cardtrait>cooldown</c> of <c=card>Threaded Spike</c> by 3."
+						"None": "Reduce the <c=cardtrait>cooldown</c> of <c=card>Threaded Spike</c> by 3.",
+						"A": "Reduce the <c=cardtrait>cooldown</c> of <c=card>Threaded Spike</c> by 5.",
+						"B": "Reduce the <c=cardtrait>cooldown</c> of <c=card>Threaded Spike</c> by 3."
 					}
 				}
 			},
@@ -782,6 +782,13 @@
 				}
 			},
 			"Exotic": {
+				"Coldheart": {
+					"Name": "Coldheart",
+					"CardTraitB": {
+						"Name": "Longest Winter",
+						"Description": "On the third and subsequent plays each turn, reduce all <c=cardtrait>ability cooldowns</c> by 1."
+					}
+				},
 				"DeadMansTale": {
 					"Name": "Dead Man's Tale",
 					"CardTrait": {
@@ -815,7 +822,7 @@
 					"Name": "Traveler's Chosen",
 					"CardTrait": {
 						"Name": "Gathering Light",
-						"Description": "When played, decreases all <c=cardtrait>ability cooldowns</c> by 1."
+						"Description": "When played, reduces all <c=cardtrait>ability cooldowns</c> by 1."
 					}
 				},
 				"Trespasser": {

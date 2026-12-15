@@ -31,6 +31,23 @@ public partial interface IKokoroApi
 			ITimesPlayedVariableHintAction MakeVariableHintAction(int cardId, Interval interval);
 			
 			/// <summary>
+			/// Casts the condition expression to <see cref="ITimesPlayedConditionExpression"/>, if it is one.
+			/// </summary>
+			/// <param name="expression">The expression.</param>
+			/// <returns>The <see cref="ITimesPlayedConditionExpression"/>, if the given expression is one, or <c>null</c> otherwise.</returns>
+			ITimesPlayedConditionExpression? AsConditionExpression(IConditionalApi.IExpression expression);
+
+			/// <summary>
+			/// Creates a new condition expression, representing the amount of times the given card was played in a given interval.
+			/// </summary>
+			/// <param name="state">The game state.</param>
+			/// <param name="combat">The current combat.</param>
+			/// <param name="cardId">The ID of the card to check the amount of times it was played this combat.</param>
+			/// <param name="interval">The interval in which the amount of times a card was played is tracked.</param>
+			/// <returns>The new expression.</returns>
+			ITimesPlayedConditionExpression MakeConditionExpression(State state, Combat combat, int cardId, Interval interval);
+			
+			/// <summary>
 			/// Returns the amount of times the given card was played in a given interval.
 			/// </summary>
 			/// <param name="card">The card to check.</param>
@@ -96,6 +113,50 @@ public partial interface IKokoroApi
 				/// <param name="value">The new value.</param>
 				/// <returns>This object after the change.</returns>
 				ITimesPlayedVariableHintAction SetInterval(Interval value);
+			}
+
+			/// <summary>
+			/// A numeric expression for the amount of times a card was played this combat.
+			/// </summary>
+			public interface ITimesPlayedConditionExpression : IConditionalApi.IIntExpression
+			{
+				/// <summary>
+				/// The ID of the card this condition is for.
+				/// </summary>
+				int CardId { get; }
+				
+				/// <summary>
+				/// The interval in which the amount of times a card was played is tracked.
+				/// </summary>
+				Interval Interval { get; set; }
+
+				/// <summary>
+				/// The current amount of times the card was played when this condition was created.
+				/// </summary>
+				/// <remarks>
+				/// This condition has to cache the amount of times the card was played, as this number changes between rendering it on a card and actually playing it.
+				/// </remarks>
+				int CurrentTimesPlayed { get; set; }
+				
+				/// <summary>
+				/// Sets the ID of the card to check the amount of times it was played this combat.
+				/// </summary>
+				/// <remarks>
+				/// This method additionally updates the <see cref="CurrentTimesPlayed"/>.
+				/// </remarks>
+				/// <param name="state">The game state.</param>
+				/// <param name="combat">The current combat.</param>
+				/// <param name="cardId">The new ID of the card this condition is for.</param>
+				/// <param name="interval">The interval in which the amount of times a card was played is tracked.</param>
+				/// <returns>This object after the change.</returns>
+				ITimesPlayedConditionExpression SetCard(State state, Combat combat, int cardId, Interval interval);
+				
+				/// <summary>
+				/// Sets the current amount of times the card was played when this condition was created.
+				/// </summary>
+				/// <param name="value">The new value.</param>
+				/// <returns>This object after the change.</returns>
+				ITimesPlayedConditionExpression SetCurrentTimesPlayed(int value);
 			}
 		}
 	}
