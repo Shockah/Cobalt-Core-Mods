@@ -9,6 +9,7 @@
     <Import_RootNamespace>_Shared</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)BatchedHarmony.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CachedEnumerable.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CardActionExt.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CardTraitAmountRenderingStyle.cs" />

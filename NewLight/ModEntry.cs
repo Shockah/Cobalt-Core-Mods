@@ -191,7 +191,11 @@ internal sealed class ModEntry : SimpleMod
 	public ModEntry(IPluginPackage<IModManifest> package, IModHelper helper, ILogger logger) : base(package, helper, logger)
 	{
 		Instance = this;
+#if DEBUG
 		Harmony = helper.Utilities.Harmony;
+#else
+		Harmony = new BatchedHarmony(new Harmony(package.Manifest.UniqueName));
+#endif
 		KokoroApi = helper.ModRegistry.GetApi<IKokoroApi>("Shockah.Kokoro")!.V2;
 
 		this.AnyLocalizations = new JsonLocalizationProvider(
@@ -236,5 +240,7 @@ internal sealed class ModEntry : SimpleMod
 
 		foreach (var type in RegisterableTypes)
 			AccessTools.DeclaredMethod(type, nameof(IRegisterable.Register))?.Invoke(null, [package, helper]);
+		if (Harmony is BatchedHarmony batchedHarmony)
+			batchedHarmony.ApplyBatch();
 	}
 }
