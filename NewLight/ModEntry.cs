@@ -99,6 +99,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(IzanagisBurdenCard),
 		typeof(LeMonarqueCard),
 		typeof(OutbreakPerfectedCard),
+		typeof(SalvationsGripCard),
 		typeof(ThunderlordCard),
 		typeof(TravelersChosenCard),
 		typeof(TrespasserCard),

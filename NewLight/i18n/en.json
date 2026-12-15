@@ -815,6 +815,13 @@
 				"OutbreakPerfected": {
 					"Name": "Outbreak Perfected"
 				},
+				"SalvationsGrip": {
+					"Name": "Salvation's Grip",
+					"CardTrait": {
+						"Name": "Cryocannon",
+						"Description": "Each <c=action>Blast</c> creates a <c=midrow>Geode</c> at its center if it hits the enemy ship."
+					}
+				},
 				"Thunderlord": {
 					"Name": "Thunderlord"
 				},

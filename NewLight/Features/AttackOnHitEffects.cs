@@ -22,6 +22,11 @@ public enum AttackOnHitEffectMidrowCondition
 	OnlyShip, OnlyMidrow, Either
 }
 
+public enum AttackOnHitTarget
+{
+	Player, Enemy, Midrow
+}
+
 public static class AttackOnHitEffectsExt
 {
 	extension(AttackOnHitEffectTarget target)
@@ -68,7 +73,20 @@ public static class AttackOnHitEffectsExt
 			get => ModEntry.Instance.Helper.ModData.GetModDataOrDefault<AStatusMode>(attack, "OnHitStatusMode");
 			set => ModEntry.Instance.Helper.ModData.SetModData(attack, "OnHitStatusMode", value);
 		}
+		
+		public AttackOnHitCustomAction? OnHitCustomAction
+		{
+			get => ModEntry.Instance.Helper.ModData.GetOptionalModData<AttackOnHitCustomAction>(attack, "OnHitCustomAction");
+			set => ModEntry.Instance.Helper.ModData.SetOptionalModData(attack, "OnHitCustomAction", value);
+		}
 	}
+}
+
+public class AttackOnHitCustomAction : CardAction
+{
+	public AttackOnHitTarget OnHitTarget;
+	public StuffBase? OnHitObjectCopy;
+	public int OnHitWorldX;
 }
 
 internal sealed class AttackOnHitEffects : IRegisterable
@@ -90,14 +108,12 @@ internal sealed class AttackOnHitEffects : IRegisterable
 	}
 
 	private static void AAttack_Begin_Prefix(AAttack __instance)
-	{
-		AttackContext = __instance;
-	}
+		=> AttackContext = __instance;
 
 	private static void AAttack_Begin_Finalizer()
 		=> AttackContext = null;
 	
-	private static void TriggerOnHitIfNeeded(Combat combat, bool hitMidrow)
+	private static void TriggerOnHitIfNeeded(Combat combat, int worldX, bool hitMidrow)
 	{
 		if (AttackContext is null)
 			return;
@@ -123,6 +139,15 @@ internal sealed class AttackOnHitEffects : IRegisterable
 
 			if (amount != 0 || mode == AStatusMode.Set)
 				combat.QueueImmediate(new AStatus { targetPlayer = onHitTargetPlayer, status = onHitStatus, statusAmount = amount, mode = mode });
+		}
+
+		if (AttackContext.OnHitCustomAction is { } onHitCustomAction)
+		{
+			AttackContext.OnHitCustomAction = null;
+			onHitCustomAction.OnHitTarget = hitMidrow ? AttackOnHitTarget.Midrow : (AttackContext.targetPlayer ? AttackOnHitTarget.Player : AttackOnHitTarget.Enemy);
+			onHitCustomAction.OnHitWorldX = worldX;
+			onHitCustomAction.OnHitObjectCopy = combat.stuff.TryGetValue(worldX, out var realObject) ? Mutil.DeepCopy(realObject) : null;
+			combat.QueueImmediate(onHitCustomAction);
 		}
 	}
 
@@ -159,13 +184,13 @@ internal sealed class AttackOnHitEffects : IRegisterable
 			return;
 		if (AttackContext is null)
 			return;
-		TriggerOnHitIfNeeded(combat, hitMidrow: true);
+		TriggerOnHitIfNeeded(combat, raycastResult.worldX, hitMidrow: true);
 	}
 
 	private static void Ship_NormalDamage_Prefix(Combat c, int? maybeWorldGridX)
 	{
-		if (maybeWorldGridX is null)
+		if (maybeWorldGridX is not { } worldX)
 			return;
-		TriggerOnHitIfNeeded(c, hitMidrow: false);
+		TriggerOnHitIfNeeded(c, worldX, hitMidrow: false);
 	}
 }

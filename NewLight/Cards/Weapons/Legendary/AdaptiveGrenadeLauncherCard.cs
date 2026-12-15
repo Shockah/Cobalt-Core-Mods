@@ -6,7 +6,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal sealed class AdaptiveGrenadeLauncherCard : LegendaryWeaponCard, WeaponCard.IRepeatable, WeaponCard.IUsesAmmo, WeaponCard.ICannotCrit, WeaponCard.IGrenadeLauncher, IRegisterable
+internal sealed class AdaptiveGrenadeLauncherCard : LegendaryWeaponCard, WeaponCard.IUsesAmmo.IOverHalf, WeaponCard.IEnergyFree, WeaponCard.ICannotCrit, WeaponCard.IGrenadeLauncher, IRegisterable
 {
 	protected internal override WeaponElementFlags PossibleWeaponElements
 		=> WeaponElementFlags.NonKinetic;
@@ -26,24 +26,16 @@ internal sealed class AdaptiveGrenadeLauncherCard : LegendaryWeaponCard, WeaponC
 			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Weapon", "Legendary", "AdaptiveGrenadeLauncher", "BaseName"]).Localize,
 		});
 		
-		Ammo.SetBaseHeavyCost(entry.UniqueName, 2);
-		ModEntry.Instance.KokoroApi.Finite.SetBaseFiniteUses(entry.UniqueName, 2);
+		Ammo.SetBaseHeavyCost(entry.UniqueName, 3);
 	}
 
 	public override CardData GetData(State state)
-		=> base.GetData(state) with { cost = 1, flippable = true };
-
-	public override IReadOnlySet<ICardTraitEntry> GetInnateTraits(State state)
-	{
-		var baseResults = base.GetInnateTraits(state);
-		var results = (baseResults as HashSet<ICardTraitEntry>) ?? new HashSet<ICardTraitEntry>(baseResults);
-		results.Add(ModEntry.Instance.KokoroApi.Finite.Trait);
-		return results;
-	}
+		=> base.GetData(state) with { cost = 0, flippable = true };
 
 	public override List<CardAction> GetActions(State s, Combat c)
 		=> [
-			new AMove { targetPlayer = true, dir = 2 },
-			new AAttack { damage = GetDmg(s, 4), BlastRange = 1 },
+			new AAttack { damage = GetDmg(s, 3), BlastRange = 1 },
+			new AMove { targetPlayer = true, dir = 1 },
+			new AAttack { damage = GetDmg(s, 3), BlastRange = 1 },
 		];
 }
