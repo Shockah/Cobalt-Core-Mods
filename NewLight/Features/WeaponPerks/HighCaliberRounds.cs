@@ -30,7 +30,7 @@ internal sealed class HighCaliberRoundsWeaponPerk : IRegisterable
 			]
 		});
 
-		LegendaryWeaponCard.WeaponPerkConditions[Trait.UniqueName] = weapon => weapon is not WeaponCard.ICannotCrit;
+		LegendaryWeaponCard.WeaponPerkConditions[Trait.UniqueName] = _ => true;
 		
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(Card), nameof(Card.GetActionsOverridden)),

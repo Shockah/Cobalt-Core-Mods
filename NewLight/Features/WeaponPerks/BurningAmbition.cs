@@ -33,7 +33,7 @@ internal sealed class BurningAmbitionWeaponPerk : IRegisterable
 			]
 		});
 
-		LegendaryWeaponCard.WeaponPerkConditions[Trait.UniqueName] = weapon => weapon is not WeaponCard.ICannotCrit;
+		LegendaryWeaponCard.WeaponPerkConditions[Trait.UniqueName] = _ => true;
 		LegendaryWeaponCard.WeaponPerkElementAssignments[Trait.UniqueName] = WeaponElement.Solar;
 		
 		ModEntry.Instance.Harmony.Patch(
@@ -74,7 +74,7 @@ internal sealed class BurningAmbitionWeaponPerk : IRegisterable
 	private static void AAttack_Begin_Finalizer()
 		=> AttackContext = null;
 
-	private static void Ship_NormalDamage_Prefix(Ship __instance, State s, Combat c, int? maybeWorldGridX)
+	private static void Ship_NormalDamage_Prefix(Ship __instance, Combat c, int? maybeWorldGridX)
 	{
 		if (AttackContext is null)
 			return;
