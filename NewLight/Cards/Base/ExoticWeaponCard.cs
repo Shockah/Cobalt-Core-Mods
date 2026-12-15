@@ -31,18 +31,10 @@ internal abstract class ExoticWeaponCard : WeaponCard, IRegisterable
 		try
 		{
 			return new SequenceBlockMatcher<CodeInstruction>(instructions)
-				.Find([
-					ILMatches.AnyLdloc,
-					ILMatches.Ldarg(2),
-					ILMatches.Stloc<Deck?>(originalMethod).GetLocalIndex(out var deckLocalIndex),
-					ILMatches.Ldloca<Deck?>(originalMethod),
-					ILMatches.Call("get_HasValue"),
-				])
 				.Find(ILMatches.Ldsfld(nameof(DB.releasedCards)))
 				.Find(ILMatches.Stloc<List<Card>>(originalMethod))
 				.Insert(SequenceMatcherPastBoundsDirection.Before, SequenceMatcherInsertionResultingBounds.IncludingInsertion, [
 					new CodeInstruction(OpCodes.Ldarg_0),
-					new CodeInstruction(OpCodes.Ldloc, deckLocalIndex.Value),
 					new CodeInstruction(OpCodes.Call, AccessTools.DeclaredMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(CardReward_GetOffering_Transpiler_ModifyValidCards))),
 				])
 				.AllElements();
@@ -54,11 +46,8 @@ internal abstract class ExoticWeaponCard : WeaponCard, IRegisterable
 		}
 	}
 
-	private static List<Card> CardReward_GetOffering_Transpiler_ModifyValidCards(List<Card> validCards, State state, Deck? deck)
+	private static List<Card> CardReward_GetOffering_Transpiler_ModifyValidCards(List<Card> validCards, State state)
 	{
-		if (deck != ModEntry.Instance.GuardianDeck.Deck)
-			return validCards;
-
 		var ownedExoticWeapons = state.GetAllCards()
 			.Where(card => card is ExoticWeaponCard)
 			.Select(card => card.Key())

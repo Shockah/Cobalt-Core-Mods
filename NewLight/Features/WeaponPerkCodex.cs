@@ -164,7 +164,7 @@ internal sealed class WeaponPerkCodex : IRegisterable
 
 			LegendaryWeaponPerks = LegendaryWeaponCard.WeaponPerkConditions.Keys
 				.Select(key => ModEntry.Instance.Helper.Content.Cards.LookupTraitByUniqueName(key))
-				.OfType<ICardTraitEntry>()
+				.WhereNotNull()
 				.Where(trait => trait.Configuration.Icon(g.state, null) is not null)
 				.Select(trait => (Trait: trait, Name: trait.Configuration.Name?.Invoke(DB.currentLocale.locale)))
 				.Where(e => !string.IsNullOrEmpty(e.Name))
