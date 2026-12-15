@@ -154,6 +154,11 @@
 				}
 			}
 		},
+		"Exotic": {
+			"Name": "Exotic",
+			"Description": "At the start of combat, choose an <c=cardtrait>exotic weapon</c> to keep. The rest are exhausted.",
+			"CardSelectText": "Pick an <c=cardtrait>exotic weapon</c> to keep. Exhaust the rest."
+		},
 		"FullAuto": {
 			"Name": "Full Auto",
 			"Description": "After playing this card for the first time each turn, it gets <c=cardtrait>discounted</c> by 1."

@@ -2,5 +2,5 @@
 
 internal abstract class GuardianCard : Card
 {
-	protected const Rarity RARITY = Rarity.uncommon;
+	public const Rarity RARITY = Rarity.uncommon;
 }
