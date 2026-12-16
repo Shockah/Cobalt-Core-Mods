@@ -90,6 +90,7 @@ internal class SalvationsGripCard : ExoticWeaponCard, IHasCustomCardTraits, IReg
 				if (attack.BlastRange <= 0)
 					continue;
 
+				attack.OnHitMidrowCondition = AttackOnHitEffectMidrowCondition.OnlyShip;
 				attack.OnHitCustomAction = new OnHitAction();
 			}
 		}

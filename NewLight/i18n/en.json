@@ -118,6 +118,10 @@
 		"Severed": {
 			"Name": "Severed",
 			"Description": "Deals 1 less damage until next turn."
+		},
+		"Suspended": {
+			"Name": "Suspended",
+			"Description": "When applied, the part is <c=action>stunned</c>. Receives 1 more damage for {{Amount}} turns."
 		}
 	},
 	"CardTrait": {
@@ -845,6 +849,17 @@
 					"Status": {
 						"Name": "Vex Overcharge",
 						"Description": "Spend to use the more powerful mode of <c=card>Vex Mythoclast</c>."
+					}
+				},
+				"WishKeeper": {
+					"Name": "Wish-Keeper",
+					"CardTrait": {
+						"Name": "Snareweaver",
+						"Description": "When <c=cardtrait>tensioned</c>, attacks <c=parttrait>suspend</c> the target and adjacent parts."
+					},
+					"CardTraitB": {
+						"Name": "Silkbound Slayer",
+						"Description": "Once per turn, <c=parttrait>suspending</c> the enemy <c=cardtrait>discounts</c> this card by 1."
 					}
 				}
 			}

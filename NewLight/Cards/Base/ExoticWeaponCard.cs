@@ -39,13 +39,13 @@ internal abstract class ExoticWeaponCard : WeaponCard, IRegisterable
 {
 	public const Rarity RARITY = Rarity.rare;
 	
-	public static ICardTraitEntry Trait { get; private set; } = null!;
+	public static ICardTraitEntry ExoticTrait { get; private set; } = null!;
 	
 	public new static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
 		var traitIcon = ModEntry.Instance.Helper.Content.Sprites.RegisterSprite(ModEntry.Instance.Package.PackageRoot.GetRelativeFile("assets/CardTraits/Exotic.png"));
 		
-		Trait = ModEntry.Instance.Helper.Content.Cards.RegisterTrait("Exotic", new()
+		ExoticTrait = ModEntry.Instance.Helper.Content.Cards.RegisterTrait("Exotic", new()
 		{
 			Icon = (_, _) => traitIcon.Sprite,
 			Name = ModEntry.Instance.AnyLocalizations.Bind(["CardTrait", "Exotic", "Name"]).Localize,
@@ -65,7 +65,7 @@ internal abstract class ExoticWeaponCard : WeaponCard, IRegisterable
 		{
 			if (args.Card is not ExoticWeaponCard)
 				return;
-			args.SetOverride(Trait, true);
+			args.SetOverride(ExoticTrait, true);
 		};
 		
 		ModEntry.Instance.Harmony.Patch(

@@ -104,6 +104,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(TravelersChosenCard),
 		typeof(TrespasserCard),
 		typeof(VexMythoclastCard),
+		typeof(WishKeeperCard),
 	];
 	
 	private static readonly IEnumerable<Type> WeaponPerkTypes = [
@@ -163,6 +164,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(Scorch),
 		typeof(Severed),
 		typeof(SplitAttacks),
+		typeof(Suspended),
 		typeof(TensionCardTrait),
 		typeof(VolleyAttacks),
 		typeof(WeaponCard),
