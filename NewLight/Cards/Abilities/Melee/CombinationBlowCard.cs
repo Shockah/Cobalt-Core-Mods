@@ -6,7 +6,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal class CombinationBlowCard : GuardianCard, IHasCustomCardTraits, IRegisterable
+internal sealed class CombinationBlowCard : GuardianCard, IHasCustomCardTraits, IRegisterable
 {
 	public static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{

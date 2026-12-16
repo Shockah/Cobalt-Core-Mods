@@ -7,7 +7,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal class ToweringBarricadeCard : GuardianCard, IRegisterable
+internal sealed class ToweringBarricadeCard : GuardianCard, IRegisterable
 {
 	public static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{

@@ -67,6 +67,14 @@ internal sealed class Suspended : HookManager<Suspended.IHook>, IRegisterable
 			original: AccessTools.DeclaredMethod(typeof(Ship), nameof(Ship.ModifyDamageDueToParts)),
 			prefix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Ship_ModifyDamageDueToParts_Prefix))
 		);
+		ModEntry.Instance.Harmony.Patch(
+			original: AccessTools.DeclaredMethod(typeof(AAttack), nameof(AAttack.GetTooltips)),
+			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AAttack_GetTooltips_Postfix))
+		);
+		ModEntry.Instance.Harmony.Patch(
+			original: AccessTools.DeclaredMethod(typeof(Card), nameof(Card.RenderAction)),
+			prefix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Card_RenderAction_Prefix))
+		);
 	}
 
 	public static IEnumerable<Tooltip> GetTooltips(int? amount = null)
@@ -129,6 +137,39 @@ internal sealed class Suspended : HookManager<Suspended.IHook>, IRegisterable
 		if (part.Suspended <= 0)
 			return;
 		incomingDamage++;
+	}
+
+	private static void AAttack_GetTooltips_Postfix(AAttack __instance, ref List<Tooltip> __result)
+	{
+		if (!__instance.Suspend)
+			return;
+		__result.AddRange(GetTooltips());
+	}
+	
+	private static bool Card_RenderAction_Prefix(G g, State state, CardAction action, bool dontDraw, int shardAvailable, int stunChargeAvailable, int bubbleJuiceAvailable, ref int __result)
+	{
+		if (action is not AAttack attack)
+			return true;
+		if (!attack.Suspend)
+			return true;
+
+		var copy = Mutil.DeepCopy(attack);
+		copy.Suspend = false;
+
+		var position = g.Push(rect: new()).rect.xy;
+		var initialX = (int)position.x;
+
+		position.x += Card.RenderAction(g, state, copy, dontDraw, shardAvailable, stunChargeAvailable, bubbleJuiceAvailable);
+		g.Pop();
+
+		__result = (int)position.x - initialX;
+		__result += 2;
+
+		if (!dontDraw)
+			Draw.Sprite(Icon.Sprite, initialX + __result, position.y, color: action.disabled ? Colors.disabledIconTint : Colors.white);
+		__result += 9;
+
+		return false;
 	}
 
 	private sealed class CustomPartTraitsHook : CustomPartTraits.IHook

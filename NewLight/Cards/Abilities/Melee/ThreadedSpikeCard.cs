@@ -8,7 +8,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal class ThreadedSpikeCard : GuardianCard, IRegisterable
+internal sealed class ThreadedSpikeCard : GuardianCard, IRegisterable
 {
 	public static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{

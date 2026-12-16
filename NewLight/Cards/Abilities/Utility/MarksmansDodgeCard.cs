@@ -8,7 +8,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal class MarksmansDodgeCard : GuardianCard, IRegisterable
+internal sealed class MarksmansDodgeCard : GuardianCard, IRegisterable
 {
 	public static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{

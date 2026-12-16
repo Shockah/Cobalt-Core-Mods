@@ -7,7 +7,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal class RallyBarricadeCard : GuardianCard, IRegisterable
+internal sealed class RallyBarricadeCard : GuardianCard, IRegisterable
 {
 	public static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{

@@ -296,7 +296,7 @@
 			},
 			"Slice": {
 				"Name": "Slice",
-				"Description": "If you have played an <c=cardtrait>ability</c> this turn, this card's attacks apply <c=parttrait>SEVERED</c>."
+				"Description": "If you have played an <c=cardtrait>ability</c> this turn, this card's attacks <c=parttrait>sever</c>."
 			},
 			"StoppingPower": {
 				"Name": "Stopping Power",
@@ -416,6 +416,34 @@
 			}
 		},
 		"Ability": {
+			"Bladefury": {
+				"Name": "Bladefury",
+				"Description": {
+					"None": "Add a <c=card>Blade Lunge</c> and a <c=cardtrait>discount</c> <c=card>Blade Lash</c> to your hand.",
+					"A": "Add a <c=card>Blade Lunge A</c> and a <c=cardtrait>discount</c> <c=card>Blade Lash</c> to your hand.",
+					"B": "Add a <c=card>Blade Lunge B</c> and a <c=cardtrait>discount</c> <c=card>Blade Lash</c> to your hand."
+				},
+				"Lunge": {
+					"Name": "Blade Lunge",
+					"Description": {
+						"None": {
+							"Left": "Move 1 <c=keyword>left</c>, attack {{Damage}} and <c=parttrait>sever</c> the target. <c=cardtrait>Discount</c> <c=card>Blade Lash</c>.",
+							"Right": "Move 1 <c=keyword>right</c>, attack {{Damage}} and <c=parttrait>sever</c> the target. <c=cardtrait>Discount</c> <c=card>Blade Lash</c>."
+						},
+						"A": {
+							"Left": "Move 1 <c=keyword>left</c>, scatter <c=keyword>right</c> {{Damage}} and <c=parttrait>sever</c> the targets. <c=cardtrait>Discount</c> <c=card>Blade Lash</c>.",
+							"Right": "Move 1 <c=keyword>right</c>, scatter <c=keyword>left</c> {{Damage}} and <c=parttrait>sever</c> the targets. <c=cardtrait>Discount</c> <c=card>Blade Lash</c>."
+						},
+						"B": {
+							"Left": "Move 1 <c=keyword>left</c>, attack {{Damage}} and <c=parttrait>sever</c> the target. <c=cardtrait>Discount</c> <c=card>Blade Lash</c>.",
+							"Right": "Move 1 <c=keyword>right</c>, attack {{Damage}} and <c=parttrait>sever</c> the target. <c=cardtrait>Discount</c> <c=card>Blade Lash</c>."
+						}
+					}
+				},
+				"Lash": {
+					"Name": "Blade Lash"
+				}
+			},
 			"BurstGlide": {
 				"Name": "Burst Glide"
 			},

@@ -10,7 +10,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal class HealingRiftCard : GuardianCard, IRegisterable
+internal sealed class HealingRiftCard : GuardianCard, IRegisterable
 {
 	public static IStatusEntry Status { get; private set; } = null!;
 	

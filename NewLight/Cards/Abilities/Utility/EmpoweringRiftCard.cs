@@ -15,7 +15,7 @@ using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
-internal class EmpoweringRiftCard : GuardianCard, IRegisterable
+internal sealed class EmpoweringRiftCard : GuardianCard, IRegisterable
 {
 	public static IStatusEntry Status { get; private set; } = null!;
 	
