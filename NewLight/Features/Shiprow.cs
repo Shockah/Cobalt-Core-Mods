@@ -4,9 +4,11 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using HarmonyLib;
+using Nanoray.Pintail;
 using Nanoray.PluginManager;
 using Newtonsoft.Json;
 using Nickel;
+using Shockah.Kokoro;
 
 namespace Shockah.NewLight;
 
@@ -33,6 +35,17 @@ internal sealed class Shiprow : IRegisterable
 			original: AccessTools.DeclaredMethod(typeof(AMove), nameof(AMove.Begin)),
 			prefix: AccessTools.DeclaredMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AMove_Begin_Prefix)),
 			postfix: AccessTools.DeclaredMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AMove_Begin_Postfix))
+		);
+		ModEntry.Instance.Harmony.Patch(
+			original: AccessTools.AllAssemblies()
+				.First(a => (a.GetName().Name ?? a.GetName().FullName) == "Kokoro")
+				.GetType("Shockah.Kokoro.DefaultDroneShiftAction")!
+				.GetMethod("CanDoDroneShiftAction", AccessTools.all)!,
+			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Kokoro_DefaultDroneShiftAction_CanDoDroneShiftAction_Postfix))
+		);
+		ModEntry.Instance.Harmony.Patch(
+			original: AccessTools.DeclaredMethod(typeof(ADroneMove), nameof(ADroneMove.Begin)),
+			postfix: AccessTools.DeclaredMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(ADroneMove_Begin_Postfix))
 		);
 	}
 
@@ -172,6 +185,55 @@ internal sealed class Shiprow : IRegisterable
 						continue;
 
 					shiprow.RemoveAt(objectIndex--);
+				}
+			}
+		}
+	}
+
+	private static void Kokoro_DefaultDroneShiftAction_CanDoDroneShiftAction_Postfix(object args, ref bool __result)
+	{
+		if (__result)
+			return;
+		if (!ModEntry.Instance.Helper.Utilities.ProxyManager.TryProxy<string, IKokoroApi.IV2.IDroneShiftHookApi.IDroneShiftAction.ICanDoDroneShiftArgs>(args, "AnyMod", ModEntry.Instance.Package.Manifest.UniqueName, out var proxiedArgs))
+			return;
+		if (proxiedArgs.Combat.PlayerShiprow.Count == 0 && proxiedArgs.Combat.EnemyShiprow.Count == 0)
+			return;
+
+		__result = true;
+	}
+
+	private static void ADroneMove_Begin_Postfix(ADroneMove __instance, G g, State s, Combat c)
+	{
+		if (__instance.dir == 0)
+			return;
+
+		var direction = Math.Sign(__instance.dir);
+		for (var i = 0; i != __instance.dir; i += direction)
+		{
+			MoveShiprowByOne(c.PlayerShiprow, s.ship);
+			MoveShiprowByOne(c.EnemyShiprow, c.otherShip);
+		}
+
+		void MoveShiprowByOne(List<ShiprowObject> shiprow, Ship ship)
+		{
+			for (var objectIndex = 0; objectIndex < shiprow.Count; objectIndex++)
+			{
+				var @object = shiprow[objectIndex];
+				@object.X1 += direction;
+				@object.X2 += direction;
+				
+				var minX = Math.Min(@object.X1, @object.X2);
+				var maxX = Math.Max(@object.X1, @object.X2);
+
+				for (var x = minX; x <= maxX; x++)
+				{
+					if (!ship.HasNonEmptyPartAtWorldX(x))
+						continue;
+					if (!@object.OnPickup(g, s, c, ship))
+						continue;
+					
+					shiprow.RemoveAt(objectIndex--);
+					break;
 				}
 			}
 		}
