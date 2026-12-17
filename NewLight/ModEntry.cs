@@ -165,6 +165,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(ScatterAttacks),
 		typeof(Scorch),
 		typeof(Severed),
+		typeof(Shiprow),
 		typeof(SplitAttacks),
 		typeof(Suspended),
 		typeof(TensionCardTrait),
