@@ -547,6 +547,14 @@
 					}
 				}
 			},
+			"ThrowingHammer": {
+				"Name": "Throwing Hammer",
+				"Description": "Attack {{Damage}}. Applies 2 <c=parttrait>scorch</c>. Drop a <c=midrow>Thrown Hammer</c>.",
+				"Object": {
+					"Name": "Thrown Hammer",
+					"Description": "Picked up by a ship moving into it. When picked up, finishes your <c=cardtrait>melee ability's cooldown</c>."
+				}
+			},
 			"Thundercrash": {
 				"Name": "Thunder-crash"
 			},

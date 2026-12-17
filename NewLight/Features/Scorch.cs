@@ -13,6 +13,8 @@ internal sealed class Scorch : IRegisterable
 	public static CustomPartTraits.ITraitEntry Trait { get; private set; } = null!;
 	private static ISpriteEntry Icon = null!;
 	
+	private static AAttack? AttackContext;
+	
 	public static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
 		Icon = ModEntry.Instance.Helper.Content.Sprites.RegisterSprite(ModEntry.Instance.Package.PackageRoot.GetRelativeFile("assets/PartTraits/Scorch.png"));
@@ -21,7 +23,7 @@ internal sealed class Scorch : IRegisterable
 		{
 			Icon = _ => Icon.Sprite,
 			Name = ModEntry.Instance.AnyLocalizations.Bind(["PartTrait", "Scorch", "Name"]).Localize,
-			Tooltips = args => GetTooltips(args.Part.Scorch),
+			Tooltips = args => GetTooltips(args.Ship, args.Part.Scorch),
 		});
 		
 		CustomPartTraits.Instance.Register(new CustomPartTraitsHook(), 0);
@@ -30,9 +32,18 @@ internal sealed class Scorch : IRegisterable
 			original: AccessTools.DeclaredMethod(typeof(Ship), nameof(Ship.OnBeginTurn)),
 			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Ship_OnBeginTurn_Postfix))
 		);
+		ModEntry.Instance.Harmony.Patch(
+			original: AccessTools.DeclaredMethod(typeof(AAttack), nameof(AAttack.Begin)),
+			prefix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AAttack_Begin_Prefix)),
+			finalizer: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AAttack_Begin_Finalizer))
+		);
+		ModEntry.Instance.Harmony.Patch(
+			original: AccessTools.DeclaredMethod(typeof(Ship), nameof(Ship.NormalDamage)),
+			prefix: new HarmonyMethod(AccessTools.DeclaredMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Ship_NormalDamage_Prefix)), priority: Priority.Low)
+		);
 	}
 
-	public static IEnumerable<Tooltip> GetTooltips(int amount)
+	public static IEnumerable<Tooltip> GetTooltips(Ship? ship, int amount)
 		=> [
 			new GlossaryTooltip($"parttrait.{ModEntry.Instance.Package.Manifest.UniqueName}::Scorch")
 			{
@@ -40,7 +51,8 @@ internal sealed class Scorch : IRegisterable
 				TitleColor = Colors.parttrait,
 				Title = ModEntry.Instance.Localizations.Localize(["PartTrait", "Scorch", "TooltipTitle"], new { Amount = Math.Max(amount, 1) }),
 				Description = ModEntry.Instance.Localizations.Localize(["PartTrait", "Scorch", "Description"], new { Amount = Math.Max(amount, 1) }),
-			}
+			},
+			.. StatusMeta.GetTooltips(Status.heat, ship?.heatTrigger ?? 3),
 		];
 
 	private static void Ship_OnBeginTurn_Postfix(Ship __instance, Combat c)
@@ -60,6 +72,28 @@ internal sealed class Scorch : IRegisterable
 		if (totalScorch <= 0)
 			return;
 		c.QueueImmediate(new AStatus { targetPlayer = __instance.isPlayerShip, status = Status.heat, statusAmount = totalScorch });
+	}
+
+	private static void AAttack_Begin_Prefix(AAttack __instance)
+		=> AttackContext = __instance;
+
+	private static void AAttack_Begin_Finalizer()
+		=> AttackContext = null;
+
+	private static void Ship_NormalDamage_Prefix(Ship __instance, Combat c, int? maybeWorldGridX)
+	{
+		if (AttackContext is null)
+			return;
+		if (maybeWorldGridX is not { } worldX)
+			return;
+		if (__instance.GetPartAtWorldX(worldX) is not { } part || part.type == PType.empty)
+			return;
+
+		var scorch = AttackContext.Scorch;
+		if (scorch <= 0)
+			return;
+		
+		c.QueueImmediate(new ApplyScorchAction { TargetPlayer = __instance.isPlayerShip, LocalX = worldX - __instance.x, Amount = scorch });
 	}
 
 	private sealed class CustomPartTraitsHook : CustomPartTraits.IHook
@@ -107,7 +141,7 @@ internal sealed class Scorch : IRegisterable
 	}
 }
 
-file static class ScorchExt
+public static class ScorchExt
 {
 	extension(Part part)
 	{
@@ -115,6 +149,15 @@ file static class ScorchExt
 		{
 			get => ModEntry.Instance.Helper.ModData.GetModDataOrDefault<int>(part, "Scorch");
 			set => ModEntry.Instance.Helper.ModData.SetModData(part, "Scorch", value);
+		}
+	}
+	
+	extension(AAttack attack)
+	{
+		public int Scorch
+		{
+			get => ModEntry.Instance.Helper.ModData.GetModDataOrDefault<int>(attack, "Scorch");
+			set => ModEntry.Instance.Helper.ModData.SetModData(attack, "Scorch", value);
 		}
 	}
 }

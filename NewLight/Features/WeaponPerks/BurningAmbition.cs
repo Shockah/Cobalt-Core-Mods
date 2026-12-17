@@ -9,8 +9,6 @@ namespace Shockah.NewLight;
 internal sealed class BurningAmbitionWeaponPerk : IRegisterable
 {
 	public static ICardTraitEntry Trait { get; private set; } = null!;
-	
-	private static AAttack? AttackContext;
 
 	public static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
@@ -20,7 +18,7 @@ internal sealed class BurningAmbitionWeaponPerk : IRegisterable
 		{
 			Icon = (_, _) => icon.Sprite,
 			Name = ModEntry.Instance.AnyLocalizations.Bind(["CardTrait", "WeaponPerk", "BurningAmbition", "Name"]).Localize,
-			Tooltips = (_, _) =>
+			Tooltips = (state, _) =>
 			[
 				new GlossaryTooltip($"cardtrait.{ModEntry.Instance.Package.Manifest.UniqueName}::BurningAmbition")
 				{
@@ -29,7 +27,7 @@ internal sealed class BurningAmbitionWeaponPerk : IRegisterable
 					Title = ModEntry.Instance.Localizations.Localize(["CardTrait", "WeaponPerk", "BurningAmbition", "Name"]),
 					Description = ModEntry.Instance.Localizations.Localize(["CardTrait", "WeaponPerk", "BurningAmbition", "Description"]),
 				},
-				.. Scorch.GetTooltips(2),
+				.. Scorch.GetTooltips(((state.route as Combat) ?? DB.fakeCombat).otherShip, 2),
 			]
 		});
 
@@ -39,15 +37,6 @@ internal sealed class BurningAmbitionWeaponPerk : IRegisterable
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(Card), nameof(Card.GetActionsOverridden)),
 			postfix: new HarmonyMethod(AccessTools.DeclaredMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Card_GetActionsOverridden_Postfix_VeryHigh)), priority: Priority.VeryHigh)
-		);
-		ModEntry.Instance.Harmony.Patch(
-			original: AccessTools.DeclaredMethod(typeof(AAttack), nameof(AAttack.Begin)),
-			prefix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AAttack_Begin_Prefix)),
-			finalizer: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AAttack_Begin_Finalizer))
-		);
-		ModEntry.Instance.Harmony.Patch(
-			original: AccessTools.DeclaredMethod(typeof(Ship), nameof(Ship.NormalDamage)),
-			prefix: new HarmonyMethod(AccessTools.DeclaredMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Ship_NormalDamage_Prefix)), priority: Priority.Low)
 		);
 	}
 
@@ -63,40 +52,8 @@ internal sealed class BurningAmbitionWeaponPerk : IRegisterable
 				if (wrappedAction is not AAttack attack)
 					continue;
 
-				attack.BurningAmbition = true;
+				attack.Scorch += 2;
 			}
-		}
-	}
-
-	private static void AAttack_Begin_Prefix(AAttack __instance)
-		=> AttackContext = __instance;
-
-	private static void AAttack_Begin_Finalizer()
-		=> AttackContext = null;
-
-	private static void Ship_NormalDamage_Prefix(Ship __instance, Combat c, int? maybeWorldGridX)
-	{
-		if (AttackContext is null)
-			return;
-		if (maybeWorldGridX is not { } worldGridX)
-			return;
-		if (__instance.GetPartAtWorldX(worldGridX) is not { } part || part.type == PType.empty)
-			return;
-		if (!AttackContext.BurningAmbition)
-			return;
-		
-		c.QueueImmediate(new Scorch.ApplyScorchAction { TargetPlayer = __instance.isPlayerShip, LocalX = worldGridX - __instance.x, Amount = 2 });
-	}
-}
-
-file static class BurningAmbitionWeaponPerkExt
-{
-	extension(AAttack attack)
-	{
-		public bool BurningAmbition
-		{
-			get => ModEntry.Instance.Helper.ModData.GetModDataOrDefault<bool>(attack, "BurningAmbition");
-			set => ModEntry.Instance.Helper.ModData.SetModData(attack, "BurningAmbition", value);
 		}
 	}
 }

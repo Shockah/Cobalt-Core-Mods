@@ -57,6 +57,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(PenumbralBlastCard),
 		typeof(ShieldThrowCard),
 		typeof(ThreadedSpikeCard),
+		typeof(ThrowingHammerCard),
 		
 		// super
 		typeof(BladefuryCard),
