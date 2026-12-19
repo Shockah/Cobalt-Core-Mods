@@ -71,7 +71,7 @@ internal sealed class ThrowingHammerCard : GuardianCard, IRegisterable
 		{
 			base.Begin(g, s, c);
 
-			c.PlayerShiprow.RemoveAll(o => o is ThrownHammerObject);
+			c.PlayerFieldrow.RemoveAll(o => o is ThrownHammerObject);
 
 			var possibleSpots = Enumerable.Range(0, s.ship.parts.Count)
 				.Where(localX => s.ship.parts[localX].type == PType.empty)
@@ -81,22 +81,23 @@ internal sealed class ThrowingHammerCard : GuardianCard, IRegisterable
 				.ToList();
 
 			var spot = possibleSpots.Random(s.rngActions);
-			c.PlayerShiprow.Add(new ThrownHammerObject { X = spot });
+			c.PlayerFieldrow.Add(new ThrownHammerObject { X = spot });
 			Audio.Play(Event.Plink);
 		}
 	}
 
-	private sealed class ThrownHammerObject : ShiprowObject
+	private sealed class ThrownHammerObject : FieldrowObject
 	{
 		public override IEnumerable<Tooltip> GetTooltips(G g, int x)
 			=> [
-				new GlossaryTooltip($"midrow.{ModEntry.Instance.Package.Manifest.UniqueName}::ThrownHammer")
+				new GlossaryTooltip($"fieldrow.{ModEntry.Instance.Package.Manifest.UniqueName}::ThrownHammer")
 				{
 					Icon = TooltipIcon.Sprite,
-					TitleColor = Colors.midrow,
+					TitleColor = Fieldrow.Color,
 					Title = ModEntry.Instance.Localizations.Localize(["Card", "Ability", "ThrowingHammer", "Object", "Name"]),
 					Description = ModEntry.Instance.Localizations.Localize(["Card", "Ability", "ThrowingHammer", "Object", "Description"]),
 				},
+				.. Fieldrow.GetTooltips(),
 			];
 
 		public override void RenderBackground(G g, Rect rect, int x)

@@ -64,6 +64,12 @@
 			"Description": "This <c=action>attack</c> can hit up to <c=keyword>{{Range}}</c> spaces away at random."
 		}
 	},
+	"Feature": {
+		"Fieldrow": {
+			"Name": "Fieldrow",
+			"Description": "This object has no collision. It is affected by <c=midrow>drone move</c>."
+		}
+	},
 	"Status": {
 		"SpecialAmmo": {
 			"Name": "Special Ammo",
