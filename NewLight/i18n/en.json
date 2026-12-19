@@ -85,6 +85,13 @@
 		"BoltCharge": {
 			"Name": "Bolt Charge",
 			"Description": "Every 2 non-<c=cardtrait>ability</c> hits landed in a turn grant 1 <c=status>BOLT CHARGE</c>. Gaining <c=status>BOLT CHARGE</c> reduces <c=cardtrait>melee ability cooldown</c> by 1. At 5, landing a hit from an <c=cardtrait>ability</c> deals another 3 damage to the hit part and clears <c=status>BOLT CHARGE</c>."
+		},
+		"Restoration": {
+			"Name": "Restoration",
+			"Description": {
+				"Stateful": "At the start of each turn, <c=heal>heal 1</c> if the ship is more damaged than it was at the start of combat (<c=boldPink>{{OldAmount}}</c>). <c=downside>Decreases by 1 each turn.</c>",
+				"Stateless": "At the start of each turn, <c=heal>heal 1</c> if the ship is more damaged than it was at the start of combat. <c=downside>Decreases by 1 each turn.</c>"
+			}
 		}
 	},
 	"Artifact": {
@@ -317,6 +324,10 @@
 			"ThreatDetector": {
 				"Name": "Threat Detector",
 				"Description": "When played, gain 1 <c=status>EVADE</c> if you have none."
+			},
+			"Unrelenting": {
+				"Name": "Unrelenting",
+				"Description": "When played the second time each combat, gain 2 <c=status>RESTORATION</c>."
 			},
 			"Voltshot": {
 				"Name": "Voltshot",
