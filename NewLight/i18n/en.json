@@ -121,7 +121,7 @@
 		"Jolted": {
 			"Name": "Jolted",
 			"Description": "When damaged by an attack this turn, also deals 1 damage to a random adjacent part.",
-			"FullDescription": "When damaged by an attack this turn, also deals 1 damage to a random adjacent part. If applied to a <c=midrow>midrow object</c>, instead immediately deals 1 damage to a random adjacent <c=midrow>midrow object</c>."
+			"FullDescription": "When damaged by an attack this turn, also deals 1 damage to a random adjacent part. If applied to a <c=midrow>midrow object</c>, instead deals 1 damage to a random adjacent <c=midrow>midrow object</c>."
 		},
 		"Scorch": {
 			"Name": "Scorch",
@@ -135,6 +135,11 @@
 		"Suspended": {
 			"Name": "Suspended",
 			"Description": "When applied, the part is <c=action>stunned</c>. Receives 1 more damage for {{Amount}} turns."
+		},
+		"Volatile": {
+			"Name": "Volatile",
+			"Description": "When dealt 3+ damage at once, deal 1 damage to this part and its neighboring parts, then clear <c=parttrait>Volatile</c>.",
+			"FullDescription": "When dealt 3+ damage at once, deal 1 damage to this part and its neighboring parts, then clear <c=parttrait>Volatile</c>. If applied to a <c=midrow>midrow object</c> by an attack dealing 3+ damage at once, instead deals 1 damage to adjacent <c=midrow>midrow objects</c>."
 		}
 	},
 	"CardTrait": {

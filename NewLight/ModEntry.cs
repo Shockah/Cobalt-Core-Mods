@@ -171,6 +171,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(SplitAttacks),
 		typeof(Suspended),
 		typeof(TensionCardTrait),
+		typeof(Volatile),
 		typeof(VolleyAttacks),
 		typeof(WeaponCard),
 		typeof(WeaponPerkCodex),

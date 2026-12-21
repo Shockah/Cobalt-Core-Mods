@@ -203,7 +203,7 @@ internal sealed class BlastAction : IRegisterable
 			return new SequenceBlockMatcher<CodeInstruction>(instructions)
 				.Find([
 					ILMatches.Ldloc<RaycastResult>(originalMethod).CreateLdlocInstruction(out var ldlocRaycastResult),
-					ILMatches.Ldfld("hitDrone"),
+					ILMatches.Ldfld(nameof(RaycastResult.hitDrone)),
 					ILMatches.Brfalse.GetBranchTarget(out var branchTarget),
 				])
 				.PointerMatcher(branchTarget)

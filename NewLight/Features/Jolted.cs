@@ -11,7 +11,6 @@ using Nanoray.PluginManager;
 using Nanoray.Shrike;
 using Nanoray.Shrike.Harmony;
 using Nickel;
-using Shockah.Shared;
 
 namespace Shockah.NewLight;
 
@@ -82,7 +81,7 @@ internal sealed class Jolted : IRegisterable
 			return new SequenceBlockMatcher<CodeInstruction>(instructions)
 				.Find([
 					ILMatches.Ldloc<RaycastResult>(originalMethod).CreateLdlocInstruction(out var ldlocRaycastResult),
-					ILMatches.Ldfld("hitDrone"),
+					ILMatches.Ldfld(nameof(RaycastResult.hitDrone)),
 					ILMatches.Brfalse.GetBranchTarget(out var branchTarget),
 				])
 				.PointerMatcher(branchTarget)
@@ -108,16 +107,21 @@ internal sealed class Jolted : IRegisterable
 			return;
 		if (AttackContext?.Jolt != true)
 			return;
-		
-		var offset = state.rngActions.NextInt() % 2 == 0 ? -1 : 1;
-		combat.QueueImmediate(new JoltMidrowAction { FromPlayer = !AttackContext.targetPlayer, WorldX = raycastResult.worldX + offset });
+
+		var leftExists = combat.stuff.ContainsKey(raycastResult.worldX - 1);
+		var rightExists = combat.stuff.ContainsKey(raycastResult.worldX + 1);
+		if (!leftExists && !rightExists)
+			return;
+
+		var offset = leftExists && rightExists
+			? (state.rngActions.NextInt() % 2 == 0 ? -1 : 1)
+			: (leftExists ? -1 : 1);
+		combat.QueueImmediate(new TargetedMidrowHurtAction { FromPlayer = !AttackContext.targetPlayer, WorldX = raycastResult.worldX + offset });
 	}
 
 	private static void Ship_NormalDamage_Prefix(Ship __instance, State s, Combat c, int? maybeWorldGridX)
 	{
 		if (AttackContext is null)
-			return;
-		if (__instance == s.ship)
 			return;
 		if (maybeWorldGridX is not { } worldGridX)
 			return;
@@ -132,57 +136,6 @@ internal sealed class Jolted : IRegisterable
 		else if (AttackContext.Jolt)
 		{
 			part.Jolted = true;
-		}
-	}
-
-	private sealed class JoltMidrowAction : CardAction
-	{
-		public required bool FromPlayer;
-		public int WorldX;
-		public int Damage = 1;
-
-		public override void Begin(G g, State s, Combat c)
-		{
-			base.Begin(g, s, c);
-			
-			if (!c.stuff.TryGetValue(WorldX, out var @object))
-				return;
-
-			var isInvincible = @object.Invincible();
-			foreach (var artifact in s.EnumerateAllArtifacts())
-			{
-				if (artifact.ModifyDroneInvincibility(s, c, @object) == true)
-				{
-					isInvincible = true;
-					artifact.Pulse();
-				}
-			}
-
-			var damageDone = new DamageDone
-			{
-				hitShield = @object.bubbleShield,
-				hitHull = !@object.bubbleShield
-			};
-			var raycastResult = new RaycastResult
-			{
-				hitDrone = true,
-				worldX = WorldX
-			};
-			EffectSpawnerExt.HitEffect(g, !FromPlayer, raycastResult, damageDone);
-
-			if (@object.bubbleShield)
-			{
-				@object.bubbleShield = false;
-				Audio.Play(Event.Hits_ShieldPop);
-			}
-			else if (isInvincible)
-			{
-				c.QueueImmediate(@object.GetActionsOnShotWhileInvincible(s, c, FromPlayer, Damage));
-			}
-			else
-			{
-				c.DestroyDroneAt(s, WorldX, FromPlayer);
-			}
 		}
 	}
 
