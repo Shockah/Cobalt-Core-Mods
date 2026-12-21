@@ -35,6 +35,8 @@ internal sealed class UnrelentingWeaponPerk : IRegisterable
 		{
 			if (ModEntry.Instance.KokoroApi.TimesPlayed.GetTimesPlayed(card, IKokoroApi.IV2.ITimesPlayedApi.Interval.Combat) != 2)
 				return;
+			if (!ModEntry.Instance.Helper.Content.Cards.IsCardTraitActive(state, card, Trait))
+				return;
 			combat.Queue(new AStatus { targetPlayer = true, status = Restoration.Status.Status, statusAmount = 2 });
 		});
 	}

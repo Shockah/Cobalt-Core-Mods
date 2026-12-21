@@ -131,7 +131,9 @@ internal sealed class Jolted : IRegisterable
 		if (part.Jolted)
 		{
 			var offset = s.rngActions.NextInt() % 2 == 0 ? -1 : 1;
-			c.QueueImmediate(new JoltDamageAction { TargetPlayer = __instance.isPlayerShip, LocalX = worldGridX - __instance.x + offset });
+			var action = new JoltDamageAction { TargetPlayer = __instance.isPlayerShip, LocalX = worldGridX - __instance.x + offset };
+			ModEntry.Instance.KokoroApi.ActionInfo.SetSourceCardId(action, ModEntry.Instance.KokoroApi.ActionInfo.GetSourceCardId(AttackContext));
+			c.QueueImmediate(action);
 		}
 		else if (AttackContext.Jolt)
 		{

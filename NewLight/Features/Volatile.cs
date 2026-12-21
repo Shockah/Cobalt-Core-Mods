@@ -31,15 +31,11 @@ internal sealed class Volatile : IRegisterable
 		{
 			Icon = _ => Icon.Sprite,
 			Name = ModEntry.Instance.AnyLocalizations.Bind(["PartTrait", "Volatile", "Name"]).Localize,
-			Tooltips = _ => GetTooltips(),
+			Tooltips = _ => GetTooltips(true),
 		});
 		
 		CustomPartTraits.Instance.Register(new CustomPartTraitsHook(), 0);
 		
-		ModEntry.Instance.Harmony.Patch(
-			original: AccessTools.DeclaredMethod(typeof(Ship), nameof(Ship.OnBeginTurn)),
-			postfix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(Ship_OnBeginTurn_Postfix))
-		);
 		ModEntry.Instance.Harmony.Patch(
 			original: AccessTools.DeclaredMethod(typeof(AAttack), nameof(AAttack.Begin)),
 			prefix: new HarmonyMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AAttack_Begin_Prefix)),
@@ -53,22 +49,16 @@ internal sealed class Volatile : IRegisterable
 		);
 	}
 
-	public static IEnumerable<Tooltip> GetTooltips()
+	public static IEnumerable<Tooltip> GetTooltips(bool appliedToPart)
 		=> [
 			new GlossaryTooltip($"parttrait.{ModEntry.Instance.Package.Manifest.UniqueName}::Volatile")
 			{
 				Icon = Icon.Sprite,
 				TitleColor = Colors.parttrait,
 				Title = ModEntry.Instance.Localizations.Localize(["PartTrait", "Volatile", "Name"]),
-				Description = ModEntry.Instance.Localizations.Localize(["PartTrait", "Volatile", "Description"]),
+				Description = ModEntry.Instance.Localizations.Localize(["PartTrait", "Volatile", appliedToPart ? "Description" : "FullDescription"]),
 			}
 		];
-
-	private static void Ship_OnBeginTurn_Postfix(Ship __instance, Combat c)
-	{
-		foreach (var part in __instance.parts)
-			part.Jolted = false;
-	}
 	
 	private static void AAttack_Begin_Prefix(AAttack __instance)
 		=> AttackContext = __instance;
@@ -90,8 +80,7 @@ internal sealed class Volatile : IRegisterable
 				.PointerMatcher(branchTarget)
 				.ExtractLabels(out var labels)
 				.Insert(SequenceMatcherPastBoundsDirection.Before, SequenceMatcherInsertionResultingBounds.IncludingInsertion, [
-					new CodeInstruction(OpCodes.Ldarg_2).WithLabels(labels),
-					new CodeInstruction(OpCodes.Ldarg_3),
+					new CodeInstruction(OpCodes.Ldarg_3).WithLabels(labels),
 					ldlocRaycastResult,
 					new CodeInstruction(OpCodes.Call, AccessTools.DeclaredMethod(MethodBase.GetCurrentMethod()!.DeclaringType!, nameof(AAttack_Begin_Transpiler_AfterDroneHitCheck))),
 				])
@@ -108,7 +97,7 @@ internal sealed class Volatile : IRegisterable
 	{
 		if (raycastResult.fromDrone || raycastResult.hitShip || !raycastResult.hitDrone)
 			return;
-		if (AttackContext?.Volatile != true)
+		if (AttackContext?.VolatileRounds != true)
 			return;
 		if (AttackContext.damage < TRIGGER_THRESHOLD)
 			return;
@@ -120,7 +109,7 @@ internal sealed class Volatile : IRegisterable
 	private static void Ship_NormalDamage_Prefix(Ship __instance, out (int Hull, int Shield, int TempShield) __state)
 		=> __state = (__instance.hull, __instance.Get(Status.shield), __instance.Get(Status.tempShield));
 
-	private static void Ship_NormalDamage_Postfix(Ship __instance, State s, Combat c, int? maybeWorldGridX, in (int Hull, int Shield, int TempShield) __state, DamageDone __result)
+	private static void Ship_NormalDamage_Postfix(Ship __instance, State s, Combat c, int? maybeWorldGridX, in (int Hull, int Shield, int TempShield) __state)
 	{
 		if (AttackContext is null)
 			return;
@@ -131,14 +120,16 @@ internal sealed class Volatile : IRegisterable
 
 		if (part.Volatile)
 		{
-			var totalDamage = Math.Min(__instance.hull - __state.Hull, 0) + Math.Min(__instance.Get(Status.shield) - __state.Shield, 0) + Math.Min(__instance.Get(Status.tempShield) - __state.TempShield, 0);
+			var totalDamage = Math.Max(__state.Hull - __instance.hull, 0) + Math.Max(__state.Shield - __instance.Get(Status.shield), 0) + Math.Max(__state.TempShield - __instance.Get(Status.tempShield), 0);
 			if (totalDamage >= TRIGGER_THRESHOLD)
 			{
 				part.Volatile = false;
-				c.QueueImmediate(new VolatileAction { TargetPlayer = __instance.isPlayerShip, LocalX = worldGridX - __instance.x });
+				var action = new VolatileAction { TargetPlayer = __instance.isPlayerShip, LocalX = worldGridX - __instance.x };
+				ModEntry.Instance.KokoroApi.ActionInfo.SetSourceCardId(action, ModEntry.Instance.KokoroApi.ActionInfo.GetSourceCardId(AttackContext));
+				c.QueueImmediate(action);
 			}
 		}
-		else if (AttackContext.Volatile)
+		else if (AttackContext.VolatileRounds)
 		{
 			part.Volatile = true;
 		}
@@ -208,15 +199,15 @@ public static class VolatileExt
 {
 	extension(AAttack attack)
 	{
-		public bool Volatile
+		public bool VolatileRounds
 		{
-			get => ModEntry.Instance.Helper.ModData.GetModDataOrDefault<bool>(attack, "Volatile");
+			get => ModEntry.Instance.Helper.ModData.GetModDataOrDefault<bool>(attack, "VolatileRounds");
 			set
 			{
 				if (value)
-					ModEntry.Instance.Helper.ModData.SetModData(attack, "Volatile", true);
+					ModEntry.Instance.Helper.ModData.SetModData(attack, "VolatileRounds", true);
 				else
-					ModEntry.Instance.Helper.ModData.RemoveModData(attack, "Volatile");
+					ModEntry.Instance.Helper.ModData.RemoveModData(attack, "VolatileRounds");
 			}
 		}
 	}

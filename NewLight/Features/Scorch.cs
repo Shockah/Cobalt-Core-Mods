@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using FSPRO;
 using HarmonyLib;
@@ -93,7 +94,9 @@ internal sealed class Scorch : IRegisterable
 		if (scorch <= 0)
 			return;
 		
-		c.QueueImmediate(new ApplyScorchAction { TargetPlayer = __instance.isPlayerShip, LocalX = worldX - __instance.x, Amount = scorch });
+		var action = new ApplyScorchAction { TargetPlayer = __instance.isPlayerShip, LocalX = worldX - __instance.x, Amount = scorch };
+		ModEntry.Instance.KokoroApi.ActionInfo.SetSourceCardId(action, ModEntry.Instance.KokoroApi.ActionInfo.GetSourceCardId(AttackContext));
+		c.QueueImmediate(action);
 	}
 
 	private sealed class CustomPartTraitsHook : CustomPartTraits.IHook
@@ -132,11 +135,17 @@ internal sealed class Scorch : IRegisterable
 
 			part.Scorch = 0;
 			timer = 0;
-			c.QueueImmediate([
+			var sourceCardId = ModEntry.Instance.KokoroApi.ActionInfo.GetSourceCardId(this);
+			c.QueueImmediate(new List<CardAction>
+			{
 				new AHurt { targetPlayer = TargetPlayer, hurtAmount = 1 },
 				new ApplyScorchAction { TargetPlayer = TargetPlayer, LocalX = LocalX - 1, Amount = 2 },
 				new ApplyScorchAction { TargetPlayer = TargetPlayer, LocalX = LocalX + 1, Amount = 2 },
-			]);
+			}.Select(a =>
+			{
+				ModEntry.Instance.KokoroApi.ActionInfo.SetSourceCardId(a, sourceCardId);
+				return a;
+			}));
 		}
 	}
 }

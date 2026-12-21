@@ -94,6 +94,7 @@ internal sealed class ModEntry : SimpleMod
 	];
 	
 	private static readonly IEnumerable<Type> ExoticWeaponTypes = [
+		typeof(ChoirOfOneCard),
 		typeof(ColdheartCard),
 		typeof(DeadMansTaleCard),
 		typeof(FafnirCard),
@@ -118,6 +119,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(ClownCartridgeWeaponPerk),
 		typeof(CompulsiveReloaderWeaponPerk),
 		typeof(DemoralizeWeaponPerk),
+		typeof(DestabilizingRoundsWeaponPerk),
 		typeof(DisorientingGrenadesWeaponPerk),
 		typeof(EnviousArsenalWeaponPerk),
 		typeof(ExplosivePayloadWeaponPerk),

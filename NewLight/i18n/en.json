@@ -138,8 +138,8 @@
 		},
 		"Volatile": {
 			"Name": "Volatile",
-			"Description": "When dealt 3+ damage at once, deal 1 damage to this part and its neighboring parts, then clear <c=parttrait>Volatile</c>.",
-			"FullDescription": "When dealt 3+ damage at once, deal 1 damage to this part and its neighboring parts, then clear <c=parttrait>Volatile</c>. If applied to a <c=midrow>midrow object</c> by an attack dealing 3+ damage at once, instead deals 1 damage to adjacent <c=midrow>midrow objects</c>."
+			"Description": "When dealt 3+ damage at once, deal 1 damage to this and adjacent parts, and clear <c=parttrait>VOLATILE</c>.",
+			"FullDescription": "When dealt 3+ damage at once, deal 1 damage to this and adjacent parts, and clear <c=parttrait>VOLATILE</c>. If applied to a <c=midrow>midrow object</c> by an attack dealing 3+ damage at once, instead deals 1 damage to adjacent <c=midrow>midrow objects</c>."
 		}
 	},
 	"CardTrait": {
@@ -243,6 +243,10 @@
 			"Demoralize": {
 				"Name": "Demoralize",
 				"Description": "Once per combat, hitting a <c=parttrait>weak</c>/<c=parttrait>brittle</c> part makes a part next to it also <c=parttrait>weak</c>/<c=parttrait>brittle</c>, preferring left."
+			},
+			"DestabilizingRounds": {
+				"Name": "Destabilizing Rounds",
+				"Description": "This card's attacks apply <c=parttrait>VOLATILE</c> to the target's adjacent parts."
 			},
 			"DisorientingGrenades": {
 				"Name": "Disorienting Grenades",
@@ -849,6 +853,9 @@
 				}
 			},
 			"Exotic": {
+				"ChoirOfOne": {
+					"Name": "Choir of One"
+				},
 				"Coldheart": {
 					"Name": "Coldheart",
 					"CardTraitB": {
