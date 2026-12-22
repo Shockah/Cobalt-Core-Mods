@@ -92,10 +92,9 @@ internal sealed class VolleyAttacks : IRegisterable
 			var volleyDirection = args.Attack.VolleyDirection;
 			if (volleyDirection == 0)
 				return null;
-			
+
+			var totalDamage = args.Attack.damage;
 			var attackCount = Math.Min(Math.Abs(volleyDirection) + 1, args.Attack.damage);
-			var splitDamage = args.Attack.damage / attackCount;
-			var leftoverDamage = args.Attack.damage % attackCount;
 			
 			SetupAttack(args.Attack, 0);
 			return Enumerable.Range(1, attackCount - 1)
@@ -103,7 +102,7 @@ internal sealed class VolleyAttacks : IRegisterable
 
 			AAttack SetupAttack(AAttack attack, int i)
 			{
-				attack.damage = splitDamage + ((attackCount - i - 1) < leftoverDamage ? 1 : 0);
+				attack.damage = Mutil.GetDirectionalSplitDamage(totalDamage, volleyDirection, i);
 				attack.AttackOffset += i * Math.Sign(volleyDirection);
 				attack.VolleyDirection = 0;
 				attack.FixedTimer = attack.timer / attackCount;

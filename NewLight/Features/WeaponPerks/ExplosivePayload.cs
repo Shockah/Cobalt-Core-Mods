@@ -98,11 +98,16 @@ internal sealed class ExplosivePayloadWeaponPerk : IRegisterable
 			{
 				if (wrappedAction is not AAttack attack)
 					continue;
+				if (attack.BlastRange is not (0 or 1) || attack.BlastTotalDamage is not null)
+					continue;
 				
-				attack.BlastDamage = 1;
-				attack.BlastRange = 1;
-				attack.HideBlastInCardRendering = true;
-				attack.CanPrimaryBlastDamageCrit = true;
+				attack.BlastSideDamage = (attack.BlastSideDamage ?? 0) + 1;
+				if (attack.BlastRange == 0)
+				{
+					attack.BlastRange = 1;
+					attack.HideBlastInCardRendering = true;
+					attack.CanPrimaryBlastDamageCrit = true;
+				}
 			}
 		}
 	}

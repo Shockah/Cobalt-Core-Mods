@@ -48,10 +48,16 @@ public static class BlastActionExt
 			set => ModEntry.Instance.Helper.ModData.SetModData(attack, "BlastDirection", value);
 		}
 		
-		public int? BlastDamage
+		public int? BlastTotalDamage
 		{
-			get => ModEntry.Instance.Helper.ModData.GetOptionalModData<int>(attack, "BlastDamage");
-			set => ModEntry.Instance.Helper.ModData.SetOptionalModData(attack, "BlastDamage", value);
+			get => ModEntry.Instance.Helper.ModData.GetOptionalModData<int>(attack, "BlastTotalDamage");
+			set => ModEntry.Instance.Helper.ModData.SetOptionalModData(attack, "BlastTotalDamage", value);
+		}
+		
+		public int? BlastSideDamage
+		{
+			get => ModEntry.Instance.Helper.ModData.GetOptionalModData<int>(attack, "BlastSideDamage");
+			set => ModEntry.Instance.Helper.ModData.SetOptionalModData(attack, "BlastSideDamage", value);
 		}
 	}
 }
@@ -154,15 +160,11 @@ internal sealed class BlastAction : IRegisterable
 		
 		if (__instance.BlastRange <= 0)
 			return;
-		if (__instance.BlastDamage is not null)
+		if (__instance.BlastTotalDamage is not null || __instance.BlastSideDamage is not null)
 			return;
-		
-		var attackCount = __instance.BlastDirection == 0 ? __instance.BlastRange * 2 + 1 : __instance.BlastRange + 1;
-		var splitDamage = __instance.damage / attackCount;
-		var leftoverDamage = __instance.damage % attackCount;
-			
-		__instance.damage = splitDamage + leftoverDamage;
-		__instance.BlastDamage = splitDamage;
+
+		__instance.BlastTotalDamage = __instance.damage;
+		__instance.damage = Mutil.GetCenteredSplitDamage(__instance.damage, __instance.BlastRange, 0);
 	}
 
 	private static void AAttack_Begin_Finalizer()
@@ -172,7 +174,9 @@ internal sealed class BlastAction : IRegisterable
 	{
 		if (IsDuringBlastEffect)
 			return;
-		if (AttackContext?.BlastDamage is not { } blastDamage)
+		if (AttackContext is null)
+			return;
+		if (AttackContext.BlastRange <= 0)
 			return;
 
 		var targetShip = targetPlayer ? state.ship : combat.otherShip;
@@ -186,7 +190,8 @@ internal sealed class BlastAction : IRegisterable
 			TargetPlayer = targetPlayer,
 			WorldX = hitMidrow ? worldX : null,
 			LocalX = worldX - targetShip.x,
-			Damage = blastDamage,
+			ConstantBlastDamage = AttackContext.BlastSideDamage,
+			TotalAttackDamage = AttackContext.BlastTotalDamage,
 			Range = AttackContext.BlastRange,
 			Direction = AttackContext.BlastDirection,
 			HitMidrow = hitMidrow,
@@ -265,7 +270,8 @@ internal sealed class BlastAction : IRegisterable
 		public bool TargetPlayer;
 		public int LocalX;
 		public int? WorldX;
-		public required int Damage;
+		public int? ConstantBlastDamage;
+		public int? TotalAttackDamage;
 		public int Range = 1;
 		public int Direction;
 		public bool HitMidrow;
@@ -305,6 +311,14 @@ internal sealed class BlastAction : IRegisterable
 				var targetShip = TargetPlayer ? state.ship : combat.otherShip;
 				var worldX = WorldX ?? (targetShip.x + LocalX);
 
+				var damageAmount = 0;
+				if (ConstantBlastDamage is not null)
+					damageAmount = ConstantBlastDamage.Value;
+				else if (TotalAttackDamage is not null)
+					damageAmount = Direction == 0
+						? Mutil.GetCenteredSplitDamage(TotalAttackDamage.Value, Range, offset)
+						: Mutil.GetDirectionalSplitDamage(TotalAttackDamage.Value, Range, offset);
+
 				if (Direction <= 0)
 					RunAt(worldX - offset);
 				if (Direction >= 0)
@@ -317,8 +331,8 @@ internal sealed class BlastAction : IRegisterable
 
 					if (part.stunModifier == PStunMod.stunnable || Source?.stunEnemy == true)
 						new AStunPart { worldX = bitWorldX }.FullyRun(g, state, combat);
-					
-					var damageDone = targetShip.NormalDamage(state, combat, Damage, bitWorldX);
+
+					var damageDone = targetShip.NormalDamage(state, combat, damageAmount, bitWorldX);
 					var raycastResult = new RaycastResult
 					{
 						hitShip = true,
@@ -369,7 +383,7 @@ internal sealed class BlastAction : IRegisterable
 					}
 					else if (isInvincible)
 					{
-						combat.QueueImmediate(@object.GetActionsOnShotWhileInvincible(state, combat, !TargetPlayer, Damage));
+						combat.QueueImmediate(@object.GetActionsOnShotWhileInvincible(state, combat, !TargetPlayer, damageAmount));
 					}
 					else
 					{

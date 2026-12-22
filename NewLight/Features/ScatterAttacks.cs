@@ -96,24 +96,23 @@ internal sealed class ScatterAttacks : IRegisterable
 			if (args.Attack.ScatterDirection is not { } scatterDirection)
 				return null;
 			
+			var totalDamage = args.Attack.damage;
+			
 			if (scatterDirection == 0)
 			{
-				var splitDamage = args.Attack.damage / 3;
-				var leftoverDamage = args.Attack.damage % 3;
-				
 				args.Attack.ScatterDirection = null;
 				var midAttack = args.Attack;
 				var leftAttack = Mutil.DeepCopy(midAttack);
 				var rightAttack = Mutil.DeepCopy(midAttack);
 
-				midAttack.damage = splitDamage + leftoverDamage;
+				midAttack.damage = Mutil.GetCenteredSplitDamage(totalDamage, 1, 0);
 				midAttack.FixedTimer = midAttack.timer * 0.5;
 			
-				leftAttack.damage = splitDamage;
+				leftAttack.damage = Mutil.GetCenteredSplitDamage(totalDamage, 1, -1);
 				leftAttack.AttackOffset -= 1;
 				leftAttack.FixedTimer = leftAttack.timer * 0.25;
 			
-				rightAttack.damage = splitDamage;
+				rightAttack.damage = Mutil.GetCenteredSplitDamage(totalDamage, 1, 1);
 				rightAttack.AttackOffset += 1;
 				rightAttack.FixedTimer = rightAttack.timer * 0.25;
 
@@ -121,17 +120,14 @@ internal sealed class ScatterAttacks : IRegisterable
 			}
 			else
 			{
-				var splitDamage = args.Attack.damage / 2;
-				var leftoverDamage = args.Attack.damage % 2;
-				
 				args.Attack.ScatterDirection = null;
 				var midAttack = args.Attack;
 				var sideAttack = Mutil.DeepCopy(midAttack);
 			
-				midAttack.damage = splitDamage + leftoverDamage;
+				midAttack.damage = Mutil.GetDirectionalSplitDamage(totalDamage, 1, 0);
 				midAttack.FixedTimer = midAttack.timer * 0.75;
 			
-				sideAttack.damage = splitDamage;
+				sideAttack.damage = Mutil.GetDirectionalSplitDamage(totalDamage, 1, Math.Sign(scatterDirection));
 				sideAttack.AttackOffset += Math.Sign(scatterDirection);
 				sideAttack.FixedTimer = sideAttack.timer * 0.25;
 
