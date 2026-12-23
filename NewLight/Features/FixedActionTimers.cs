@@ -34,6 +34,8 @@ internal sealed class FixedActionTimers : IRegisterable
 
 	private static void Combat_BeginCardAction_Postfix(CardAction a)
 	{
+		if (a.timer <= 0)
+			return;
 		if (a.FixedTimer is not { } fixedTimer)
 			return;
 		a.timer = fixedTimer;

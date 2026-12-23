@@ -102,6 +102,17 @@ internal sealed class Ammo : HookManager<Ammo.IHook>, IRegisterable
 			Name = ModEntry.Instance.AnyLocalizations.Bind(["Status", "HeavyAmmo", "Name"]).Localize,
 			Description = ModEntry.Instance.AnyLocalizations.Bind(["Status", "HeavyAmmo", "Description"]).Localize,
 		});
+		
+		ModEntry.Instance.KokoroApi.ActionCosts.RegisterStatusResourceCostIcon(
+			SpecialStatus.Status,
+			ModEntry.Instance.Helper.Content.Sprites.RegisterSprite(ModEntry.Instance.Package.PackageRoot.GetRelativeFile("assets/Statuses/SpecialAmmoCostSatisfied.png")).Sprite,
+			ModEntry.Instance.Helper.Content.Sprites.RegisterSprite(ModEntry.Instance.Package.PackageRoot.GetRelativeFile("assets/Statuses/SpecialAmmoCostUnsatisfied.png")).Sprite
+		);
+		ModEntry.Instance.KokoroApi.ActionCosts.RegisterStatusResourceCostIcon(
+			HeavyStatus.Status,
+			ModEntry.Instance.Helper.Content.Sprites.RegisterSprite(ModEntry.Instance.Package.PackageRoot.GetRelativeFile("assets/Statuses/HeavyAmmoCostSatisfied.png")).Sprite,
+			ModEntry.Instance.Helper.Content.Sprites.RegisterSprite(ModEntry.Instance.Package.PackageRoot.GetRelativeFile("assets/Statuses/HeavyAmmoCostUnsatisfied.png")).Sprite
+		);
 
 		SpecialCostIcon = ModEntry.Instance.Helper.Content.Sprites.RegisterSprite(ModEntry.Instance.Package.PackageRoot.GetRelativeFile("assets/UI/SpecialAmmoCost.png"));
 		HeavyCostIcon = ModEntry.Instance.Helper.Content.Sprites.RegisterSprite(ModEntry.Instance.Package.PackageRoot.GetRelativeFile("assets/UI/HeavyAmmoCost.png"));

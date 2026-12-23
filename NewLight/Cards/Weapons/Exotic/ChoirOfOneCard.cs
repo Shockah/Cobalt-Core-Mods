@@ -44,7 +44,14 @@ internal class ChoirOfOneCard : ExoticWeaponCard, IHasCustomCardTraits, IRegiste
 		=> [
 			new AAttack { damage = GetDmg(s, 2), disabled = flipped },
 			new ADummyAction(),
-			new AStatus { targetPlayer = true, status = Ammo.SpecialStatus.Status, statusAmount = -1, disabled = !flipped },
-			new AAttack { damage = GetDmg(s, 5), BlastRange = 1, disabled = !flipped },
+			ModEntry.Instance.KokoroApi.ActionCosts.MakeCostAction(
+				ModEntry.Instance.KokoroApi.ActionCosts.MakeResourceCost(
+					ModEntry.Instance.KokoroApi.ActionCosts.MakeStatusResource(Ammo.SpecialStatus.Status), 1
+				),
+				new AAttack { damage = GetDmg(s, 5), BlastRange = 1 }
+			).SetResourceAmountDisplayOverride(
+				ModEntry.Instance.KokoroApi.ActionCosts.MakeStatusResource(Ammo.SpecialStatus.Status),
+				s.ship.Get(Ammo.SpecialStatus.Status) - (Ammo.GetSpecialCost(s, c, this) ?? 0)
+			).AsCardAction.Disabled(!flipped),
 		];
 }
