@@ -16,8 +16,8 @@ internal sealed class ThrowingHammerCard : GuardianCard, IRegisterable
 	
 	public static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
-		TooltipIcon = ModEntry.Instance.Helper.Content.Sprites.RegisterSprite(ModEntry.Instance.Package.PackageRoot.GetRelativeFile("assets/ThrownHammerIcon.png"));
-		ObjectSprite = ModEntry.Instance.Helper.Content.Sprites.RegisterSprite(ModEntry.Instance.Package.PackageRoot.GetRelativeFile("assets/ThrownHammer.png"));
+		TooltipIcon = ModEntry.Instance.Helper.Content.Sprites.RegisterSprite(ModEntry.Instance.Package.PackageRoot.GetRelativeFile("assets/Objects/ThrownHammerIcon.png"));
+		ObjectSprite = ModEntry.Instance.Helper.Content.Sprites.RegisterSprite(ModEntry.Instance.Package.PackageRoot.GetRelativeFile("assets/Objects/ThrownHammer.png"));
 		
 		var entry = helper.Content.Cards.RegisterCard(MethodBase.GetCurrentMethod()!.DeclaringType!.Name, new()
 		{

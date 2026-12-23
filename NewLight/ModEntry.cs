@@ -62,6 +62,7 @@ internal sealed class ModEntry : SimpleMod
 		// super
 		typeof(BladefuryCard),
 		typeof(GoldenGunCard),
+		typeof(NovaBombCard),
 		typeof(ThundercrashCard),
 		typeof(WardOfDawnCard),
 	];

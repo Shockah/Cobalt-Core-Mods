@@ -18,6 +18,8 @@ internal sealed class WardOfDawnCard : GuardianCard, IRegisterable
 				deck = ModEntry.Instance.GuardianDeck.Deck,
 				rarity = RARITY,
 				upgradesTo = [Upgrade.A, Upgrade.B],
+				unreleased = true,
+				dontOffer = true,
 			},
 			Art = helper.Content.Sprites.RegisterSpriteOrDefault(package.PackageRoot.GetRelativeFile("assets/Cards/Ability.png"), StableSpr.cards_riggs).Sprite,
 			Name = ModEntry.Instance.AnyLocalizations.Bind(["Card", "Ability", "WardOfDawn", "Name"]).Localize,

@@ -529,6 +529,27 @@
 					}
 				}
 			},
+			"NovaBomb": {
+				"Name": "Nova Bomb",
+				"Object": {
+					"Name": {
+						"None": "Nova Bomb",
+						"A": "Nova Bomb A",
+						"B": "Nova Bomb B"
+					},
+					"Description": {
+						"None": {
+							"Unprimed": "<c=keyword>Invincible</c>. Constantly destroys adjacent <c=midrow>midrow objects</c>. <c=keyword>Next turn</c>, launches into the enemy, doing <c=action>Blast 9</c> and applying <c=parttrait>VOLATILE</c>.",
+							"Primed": "<c=keyword>Invincible</c>. Constantly destroys adjacent <c=midrow>midrow objects</c>. <c=keyword>This turn</c>, launches into the enemy, doing <c=action>Blast 9</c> and applying <c=parttrait>VOLATILE</c>."
+						},
+						"A": {
+							"Unprimed": "<c=keyword>Invincible</c>. Constantly destroys adjacent <c=midrow>midrow objects</c>. <c=keyword>Next turn</c>, moves up to 2 tiles to align with the closest enemy ship part and launches into the enemy, doing <c=action>Blast 9</c> and applying <c=parttrait>VOLATILE</c>.",
+							"Primed": "<c=keyword>Invincible</c>. Constantly destroys adjacent <c=midrow>midrow objects</c>. <c=keyword>This turn</c>, launches into the enemy, doing <c=action>Blast 9</c> and applying <c=parttrait>VOLATILE</c>."
+						},
+						"B": "<c=keyword>Invincible</c>. Constantly destroys adjacent <c=midrow>midrow objects</c>. <c=keyword>This turn</c>, launches into the enemy, doing <c=action>Blast 6</c> and applying <c=parttrait>VOLATILE</c>."
+					}
+				}
+			},
 			"PenumbralBlast": {
 				"Name": "Penumbral Blast"
 			},

@@ -69,6 +69,27 @@ internal sealed class BlastAction : IRegisterable
 	private static AAttack? AttackContext;
 	private static bool IsDuringBlastEffect;
 
+	public static Tooltip GetTooltip(int damage, int range, int direction = 0)
+	{
+		var isShort = range <= 1;
+		var shortOrWideString = isShort ? "Short" : "Wide";
+		var directionString = direction switch
+		{
+			< 0 => "Left",
+			> 0 => "Right",
+			_ => "Centered"
+		};
+
+		var icon = Icons[(Math.Sign(direction), isShort)];
+		return new GlossaryTooltip($"action.{ModEntry.Instance.Package.Manifest.UniqueName}::Blast{directionString}{shortOrWideString}")
+		{
+			Icon = icon.Sprite,
+			TitleColor = Colors.action,
+			Title = ModEntry.Instance.Localizations.Localize(["Action", "Blast", "Name", directionString, shortOrWideString]),
+			Description = ModEntry.Instance.Localizations.Localize(["Action", "Blast", "Description", directionString], new { Damage = damage, Range = range }),
+		};
+	}
+
 	public static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
 		for (var direction = -1; direction <= 1; direction++)
@@ -127,29 +148,13 @@ internal sealed class BlastAction : IRegisterable
 			return;
 		if (__instance.HideBlastInCardRendering)
 			return;
-
-		var isShort = __instance.BlastRange == 1;
-		var shortOrWideString = isShort ? "Short" : "Wide";
-		var directionString = __instance.BlastDirection switch
-		{
-			< 0 => "Left",
-			> 0 => "Right",
-			_ => "Centered"
-		};
 		
 		for (var i = 0; i < __result.Count; i++)
 		{
 			if (__result[i] is not TTGlossary { key: "action.attack.name" })
 				continue;
 			
-			var icon = Icons[(Math.Sign(__instance.BlastDirection), isShort)];
-			__result[i] = new GlossaryTooltip($"action.{ModEntry.Instance.Package.Manifest.UniqueName}::Blast{directionString}{shortOrWideString}")
-			{
-				Icon = icon.Sprite,
-				TitleColor = Colors.action,
-				Title = ModEntry.Instance.Localizations.Localize(["Action", "Blast", "Name", directionString, shortOrWideString]),
-				Description = ModEntry.Instance.Localizations.Localize(["Action", "Blast", "Description", directionString], new { Damage = __instance.damage, Range = __instance.BlastRange }),
-			};
+			__result[i] = GetTooltip(__instance.damage, __instance.BlastRange, __instance.BlastDirection);
 			break;
 		}
 	}
