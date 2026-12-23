@@ -9,14 +9,14 @@ using Nickel;
 
 namespace Shockah.NewLight;
 
-internal sealed class OrbsOfPowerArtifact : Artifact, IRegisterable
+internal sealed class PowerLevelArtifact : Artifact, IRegisterable
 {
 	[JsonProperty] private int CombatAmount;
 	public int AdditionalAmount;
 	
 	public static void Register(IPluginPackage<IModManifest> package, IModHelper helper)
 	{
-		helper.Content.Artifacts.RegisterArtifact("OrbsOfPower", new()
+		helper.Content.Artifacts.RegisterArtifact("PowerLevel", new()
 		{
 			ArtifactType = MethodBase.GetCurrentMethod()!.DeclaringType!,
 			Meta = new()
@@ -25,9 +25,9 @@ internal sealed class OrbsOfPowerArtifact : Artifact, IRegisterable
 				pools = [ArtifactPool.EventOnly],
 				unremovable = true,
 			},
-			Sprite = helper.Content.Sprites.RegisterSprite(ModEntry.Instance.Package.PackageRoot.GetRelativeFile("assets/Artifacts/Special/OrbsOfPower.png")).Sprite,
-			Name = ModEntry.Instance.AnyLocalizations.Bind(["Artifact", "Special", "OrbsOfPower", "Name"]).Localize,
-			Description = ModEntry.Instance.AnyLocalizations.Bind(["Artifact", "Special", "OrbsOfPower", "Description"]).Localize
+			Sprite = helper.Content.Sprites.RegisterSprite(ModEntry.Instance.Package.PackageRoot.GetRelativeFile("assets/Artifacts/Special/PowerLevel.png")).Sprite,
+			Name = ModEntry.Instance.AnyLocalizations.Bind(["Artifact", "Special", "PowerLevel", "Name"]).Localize,
+			Description = ModEntry.Instance.AnyLocalizations.Bind(["Artifact", "Special", "PowerLevel", "Description"]).Localize
 		});
 		
 		ModEntry.Instance.Harmony.Patch(
@@ -51,12 +51,12 @@ internal sealed class OrbsOfPowerArtifact : Artifact, IRegisterable
 			.OrderBy(card => abilityPlayOrder.IndexOf(card.uuid));
 		var orderedAbilityLines = orderedAbilities
 			.Select((card, i) => (Name: card.GetFullDisplayName(), Index: i))
-			.Select(e => ModEntry.Instance.Localizations.Localize(["Artifact", "Special", "OrbsOfPower", "Tooltip", "ListItem"], new { Ordinal = e.Index + 1, FullName = e.Name }));
+			.Select(e => ModEntry.Instance.Localizations.Localize(["Artifact", "Special", "PowerLevel", "Tooltip", "ListItem"], new { Ordinal = e.Index + 1, FullName = e.Name }));
 		
-		var tooltipString = ModEntry.Instance.Localizations.Localize(["Artifact", "Special", "OrbsOfPower", "Tooltip", "Main"], new
+		var tooltipString = ModEntry.Instance.Localizations.Localize(["Artifact", "Special", "PowerLevel", "Tooltip", "Main"], new
 		{
 			List = string.Join(
-				ModEntry.Instance.Localizations.Localize(["Artifact", "Special", "OrbsOfPower", "Tooltip", "ListSeparator"]),
+				ModEntry.Instance.Localizations.Localize(["Artifact", "Special", "PowerLevel", "Tooltip", "ListSeparator"]),
 				orderedAbilityLines
 			),
 		});

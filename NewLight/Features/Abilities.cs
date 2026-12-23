@@ -448,8 +448,8 @@ internal sealed class Abilities : IRegisterable
 		if (!abilityPlayOrder.Contains(card.uuid))
 			abilityPlayOrder.Add(card.uuid);
 		
-		if (!__instance.EnumerateAllArtifacts().Any(a => a is OrbsOfPowerArtifact))
-			__instance.GetCurrentQueue().Queue(new AAddArtifact { artifact = new OrbsOfPowerArtifact() });
+		if (!__instance.EnumerateAllArtifacts().Any(a => a is PowerLevelArtifact))
+			__instance.GetCurrentQueue().Queue(new AAddArtifact { artifact = new PowerLevelArtifact() });
 	}
 
 	private static void Combat_SendCardToDiscard_Postfix_AlmostLast(Combat __instance, State s, Card card)
