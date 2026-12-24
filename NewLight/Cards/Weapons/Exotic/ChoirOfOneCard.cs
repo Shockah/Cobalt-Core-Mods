@@ -51,7 +51,7 @@ internal class ChoirOfOneCard : ExoticWeaponCard, IHasCustomCardTraits, IRegiste
 				new AAttack { damage = GetDmg(s, 5), BlastRange = 1 }
 			).SetResourceAmountDisplayOverride(
 				ModEntry.Instance.KokoroApi.ActionCosts.MakeStatusResource(Ammo.SpecialStatus.Status),
-				s.ship.Get(Ammo.SpecialStatus.Status) - (Ammo.GetSpecialCost(s, c, this) ?? 0)
+				-(Ammo.GetSpecialCost(s, c, this) ?? 0)
 			).AsCardAction.Disabled(!flipped),
 		];
 }
