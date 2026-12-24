@@ -686,7 +686,7 @@ internal sealed class ActionCostsManager : HookManager<IKokoroApi.IV2.IActionCos
 			}
 
 			foreach (var kvp in resourceCostAction.ResourceAmountDisplayOverrides)
-				environment.SetAvailableResource(kvp.Key, Math.Max(environment.GetAvailableResource(kvp.Key) - kvp.Value, 0));
+				environment.SetAvailableResource(kvp.Key, Math.Max(environment.GetAvailableResource(kvp.Key) + kvp.Value, 0));
 
 			var oldActionDisabled = wrappedAction.disabled;
 			wrappedAction.disabled = action.disabled;
