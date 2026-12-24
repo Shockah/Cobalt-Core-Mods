@@ -222,7 +222,7 @@ public partial interface IKokoroApi
 				CardAction Action { get; set; }
 				
 				/// <summary>
-				/// Values which visually override how many of a resource the player has.
+				/// Values which visually override how much of a resource the player has. It's an additive modifier to the actual amount.
 				/// </summary>
 				/// <para>
 				/// This can be useful in case of more complex cards, which may change the amount of a required resource before the cost action starts running.
