@@ -1,2 +1,1 @@
 ﻿* [ ] Power Level doesn't list the ability you just received mid-combat
-* [ ] Change/fix Kokoro Action Costs API to make the resource overrides be additions, not sets (not that they work right now at all) - required to make them work with additional resource providers
