@@ -44,7 +44,9 @@ internal sealed class PowerLevelArtifact : Artifact, IRegisterable
 			return null;
 
 		var abilityPlayOrder = state.AbilityPlayOrder;
-		var maybeAbilities = state.route is Combat combat ? combat.Abilities : state.deck;
+		var maybeAbilities = state.GetAllCards();
+		if (state.route is Combat combat)
+			maybeAbilities = maybeAbilities.Concat(combat.Abilities);
 
 		var orderedAbilities = maybeAbilities
 			.Where(card => abilityPlayOrder.Contains(card.uuid))

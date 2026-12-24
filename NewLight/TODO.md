@@ -1,1 +1,1 @@
-﻿* [ ] Power Level doesn't list the ability you just received mid-combat
+﻿
