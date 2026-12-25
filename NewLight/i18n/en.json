@@ -505,6 +505,24 @@
 					}
 				}
 			},
+			"GlacialQuake": {
+				"Name": "Glacial Quake",
+				"Description": {
+					"None": "Gain 2 <c=status>quake</c>. Add a <c=card>Glacial Slam</c> and <c=card>Shiver Strike</c> to your hand.",
+					"A": "Gain 2 <c=status>quake</c>. Add a <c=card>Glacial Slam A</c> and <c=card>Shiver Strike A</c> to your hand.",
+					"B": "Gain 99 <c=status>quake</c>. Add a <c=card>Glacial Slam</c> and <c=card>Shiver Strike</c> to your hand."
+				},
+				"Status": {
+					"Name": "Quake",
+					"Description": "When a <c=midrow>Geode</c> is destroyed, it attacks the enemy for 1. <c=downside>Decreases by 1 at the end of each turn.</c>"
+				},
+				"Slam": {
+					"Name": "Glacial Slam"
+				},
+				"Strike": {
+					"Name": "Shiver Strike"
+				}
+			},
 			"GoldenGun": {
 				"Name": "Golden Gun"
 			},

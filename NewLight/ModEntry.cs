@@ -61,6 +61,7 @@ internal sealed class ModEntry : SimpleMod
 		
 		// super
 		typeof(BladefuryCard),
+		typeof(GlacialQuakeCard),
 		typeof(GoldenGunCard),
 		typeof(NovaBombCard),
 		typeof(ThundercrashCard),
@@ -159,6 +160,7 @@ internal sealed class ModEntry : SimpleMod
 		typeof(BoltCharge),
 		typeof(Crits),
 		typeof(CustomPartTraits),
+		typeof(EmptyMidrowAttacks),
 		typeof(Fieldrow),
 		typeof(FixedActionTimers),
 		typeof(FullAutoCardTrait),

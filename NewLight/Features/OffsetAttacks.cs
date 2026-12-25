@@ -80,20 +80,14 @@ internal sealed class OffsetAttacks : IRegisterable
 		var newFromDroneX = fromDroneX + attackOffset;
 		__state = (__instance.fromDroneX, newFromDroneX);
 		__instance.fromDroneX = newFromDroneX;
-		if (!c.stuff.ContainsKey(newFromDroneX))
-			c.stuff[newFromDroneX] = new FakeObject();
+
+		__instance.AllowFromEmptyMidrow = true;
 	}
 
-	private static void AAttack_Begin_Finalizer(AAttack __instance, Combat c, in (int? Old, int? New) __state)
+	private static void AAttack_Begin_Finalizer(AAttack __instance, in (int? Old, int? New) __state)
 	{
 		if (__state.New is null)
 			return;
-		if (!c.stuff.TryGetValue(__state.New.Value, out var @object))
-			return;
-		if (@object is not FakeObject)
-			return;
-
-		c.stuff.Remove(__state.New.Value);
 		__instance.fromDroneX = __state.Old;
 	}
 	
@@ -156,6 +150,4 @@ internal sealed class OffsetAttacks : IRegisterable
 
 		return false;
 	}
-	
-	private sealed class FakeObject : StuffBase;
 }
